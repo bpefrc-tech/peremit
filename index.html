@@ -541,6 +541,28 @@ img,svg,video{max-width:100%;height:auto}
 .stats>.stat,.stats>.saved-stat{width:auto!important;min-width:0!important;box-sizing:border-box!important;margin:0!important}
 .stats>.saved-stat{display:flex!important;flex-direction:column!important;justify-content:center!important}
 @media(max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.stats>.stat,.stats>.saved-stat{padding:10px!important}}
+
+/* Definitive layout override: two equal summary cards on one row. */
+.panel>.stats{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ grid-auto-flow:column!important;
+ align-items:stretch!important;
+ width:100%!important;
+}
+.panel>.stats>*{
+ grid-column:auto!important;
+ grid-row:1!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ box-sizing:border-box!important;
+}
+.panel>.stats>.saved-stat{
+ display:flex!important;
+ flex-direction:column!important;
+ justify-content:center!important;
+}
 </style></head><body>
 <header><div><h1>ระบบ Work Order → Work Permit</h1><small>แยก BL1 / BL2 • บันทึกคำขอ • ติดตามรายการ Permit รายเดือน</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="installAppBtn" type="button" style="background:#f2b705;color:#142536;font-weight:700">ติดตั้งแอป</button><button id="savedNav" class="secondary">Work Permit กำลังดำเนินการขอ</button></div></header>
 <div id="cloudStatus" role="status" style="margin:10px auto;max-width:1600px;padding:8px 14px;border-radius:8px;background:#fff7d6;color:#684f00;font:14px Tahoma,sans-serif">กำลังเชื่อมต่อฐานข้อมูลกลาง...</div>
