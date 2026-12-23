@@ -177,12 +177,27 @@ tr:hover td{background:#f5fcf7}
  .modal{border-radius:19px 19px 0 0}
 }
 
+
+/* Work Order header and icon-only Excel import controls */
+.workorder-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 20px;background:linear-gradient(135deg,#ffffff 0%,#f3f9fc 100%);}
+.workorder-title-wrap{min-width:220px;flex:1;}
+.workorder-title{display:inline-flex;align-items:center;position:relative;padding:11px 30px 12px 18px;margin-bottom:7px;border:1px solid #078f98;border-radius:12px;background:linear-gradient(110deg,#0c9d9e 0%,#16b5b0 72%,#198b9a 100%);box-shadow:0 4px 0 #086d78,0 7px 16px #0c77852b;color:#fff;}
+.workorder-title:after{content:"";position:absolute;right:-19px;top:9px;width:28px;height:calc(100% - 18px);border-radius:0 8px 8px 0;background:linear-gradient(90deg,#244d91,#6289c2);z-index:0;opacity:.9;}
+.workorder-title-text{position:relative;z-index:1;font-size:20px;font-weight:800;letter-spacing:.2px;text-shadow:0 1px 2px #064c55a6;}
+.workorder-subtitle{display:block;color:#536978;font-size:13px;font-weight:600;}
+.import-actions{display:flex;align-items:center;gap:14px;}
+.import-action{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:76px;}
+.import-icon-btn{display:grid;place-items:center;width:68px;height:68px;padding:3px;border-radius:15px;background:transparent;box-shadow:none;transition:transform .16s ease,filter .16s ease;}
+.import-icon-btn:hover{transform:translateY(-2px);filter:drop-shadow(0 4px 5px #16364a35);}
+.import-icon-btn svg{display:block;width:100%;height:100%;}
+.import-status{font-size:11px;color:#536978;max-width:125px;text-align:center;overflow-wrap:anywhere;}
+@media(max-width:700px){.workorder-toolbar{align-items:center!important;padding:13px!important;}.workorder-title-text{font-size:18px;}.import-actions{width:100%;justify-content:flex-end;gap:18px;}.import-icon-btn{width:62px;height:62px;}}
 </style></head><body>
 <header><div><h1>ระบบ Work Order → Work Permit</h1><small>แยก BL1 / BL2 • บันทึกคำขอ • ติดตามรายการ Permit รายเดือน</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="installAppBtn" type="button" style="background:#f2b705;color:#142536;font-weight:700">ติดตั้งแอป</button><button id="savedNav" class="secondary">Work Permit กำลังดำเนินการขอ</button></div></header>
 <div id="cloudStatus" role="status" style="margin:10px auto;max-width:1600px;padding:8px 14px;border-radius:8px;background:#fff7d6;color:#684f00;font:14px Tahoma,sans-serif">กำลังเชื่อมต่อฐานข้อมูลกลาง...</div>
 <div class="wrap">
 <div id="ordersPage">
-<div class="toolbar" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b>รายการ Work Order</b> <span class="muted">เลือก Work Order เพื่อสร้างคำขอ Permit</span></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label for="importFile" style="margin:0"><button type="button" onclick="document.getElementById('importFile').click()">นำเข้าไฟล์ Excel (แทนที่ข้อมูลเดิม)</button></label><input id="importFile" type="file" accept=".xlsx,.xls,.csv" style="display:none"><span id="importInfo" class="muted"></span><label for="importWpAppFile" style="margin:0"><button type="button" class="secondary" onclick="document.getElementById('importWpAppFile').click()">นำเข้าไฟล์ WP APP</button></label><input id="importWpAppFile" type="file" accept=".xlsx,.xls,.csv" style="display:none"><span id="importWpAppInfo" class="muted"></span></div></div>
+<div class="toolbar workorder-toolbar"><div class="workorder-title-wrap"><div class="workorder-title"><span class="workorder-title-text">รายการ Work Order</span></div><span class="workorder-subtitle">เลือก Work Order เพื่อสร้างคำขอ Permit</span></div><div class="import-actions"><div class="import-action"><button type="button" class="import-icon-btn excel-import-icon" aria-label="นำเข้าไฟล์ Excel (แทนที่ข้อมูลเดิม)" title="นำเข้าไฟล์ Excel (แทนที่ข้อมูลเดิม)" onclick="document.getElementById('importFile').click()"><svg viewBox="0 0 100 100" role="img" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#11112f"/><path d="M50 63V24m0 0L32 42m18-18 18 18" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 77h24" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></button><span id="importInfo" class="import-status"></span></div><input id="importFile" type="file" accept=".xlsx,.xls,.csv" style="display:none"><div class="import-action"><button type="button" class="import-icon-btn wpapp-import-icon" aria-label="นำเข้าไฟล์ WP APP" title="นำเข้าไฟล์ WP APP" onclick="document.getElementById('importWpAppFile').click()"><svg viewBox="0 0 100 100" role="img" aria-hidden="true"><rect x="5" y="5" width="90" height="90" rx="13" fill="#eaf6ff" stroke="#079de0" stroke-width="5"/><path d="M26 63H19a12 12 0 0 1-1-24 20 20 0 0 1 37-8 18 18 0 0 1 25 17 11 11 0 0 1 1 22H65" fill="none" stroke="#397aa9" stroke-width="5" stroke-linecap="round"/><path d="M50 79V49m0 0L39 60m11-11 11 11" fill="none" stroke="#079de0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="importWpAppInfo" class="import-status"></span></div><input id="importWpAppFile" type="file" accept=".xlsx,.xls,.csv" style="display:none"></div></div>
 <div class="tabs"><button class="tab active" data-bl="BL1">BL1 <span id="nBL1"></span></button><button class="tab" data-bl="BL2">BL2 <span id="nBL2"></span></button><span class="muted" id="unassigned" style="align-self:center;margin-left:auto"></span></div>
 <div class="filters">
 <div><label>ค้นหาเลข Work Order</label><input id="qwo" placeholder="พิมพ์เลข Work Order"></div>
