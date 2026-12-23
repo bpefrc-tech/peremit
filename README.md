@@ -1,1 +1,1 @@
-# peremit
+# permit
