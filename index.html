@@ -149,7 +149,7 @@ const specials=['HI','CE','HT','CF','DE'],equipment=['บันได','นั�
 const uniq=a=>[...new Set(a.filter(Boolean))].sort();
 function choices(id,items){$(id).innerHTML=items.map(x=>`<label class="choice"><input type="checkbox" value="${x}">${x}</label>`).join('')}
 choices('specials',specials);choices('equipment',equipment);
-uniq(DATA.map(x=>x.Status)).forEach(x=>$('status').insertAdjacentHTML('beforeend',`<option>${esc(x)}</option>`));
+// ไม่มีตัวกรอง Status ในหน้า Work Order จึงไม่ต้องสร้างตัวเลือก Status
 uniq(DATA.map(x=>x['Work Type'])).forEach(x=>$('wtype').insertAdjacentHTML('beforeend',`<option>${esc(x)}</option>`));
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function monthOf(p){return (p.start||'').slice(0,7)||'ไม่ระบุเดือน'}
