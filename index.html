@@ -635,6 +635,49 @@ img,svg,video{max-width:100%;height:auto}
  border-radius:10px!important;background:#f3f5f6!important;color:#263746!important;
  font:400 16px Tahoma,sans-serif!important;cursor:default!important;pointer-events:none!important;
 }
+
+/* Consistent alignment and typography for all fields in the in-progress Work Permit list. */
+#permits .permit-card .permit-field{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  justify-content:flex-start!important;gap:6px!important;min-width:0!important;
+  font-family:Tahoma,Arial,sans-serif!important;
+}
+#permits .permit-card .permit-field small{
+  display:block!important;min-height:20px!important;margin:0!important;
+  font:400 13px/20px Tahoma,Arial,sans-serif!important;color:#667887!important;
+}
+#permits .permit-card .permit-field input,
+#permits .permit-card .permit-field select,
+#permits .permit-card .permit-field .status-readonly{
+  display:flex!important;align-items:center!important;width:100%!important;min-width:0!important;
+  min-height:44px!important;height:44px!important;box-sizing:border-box!important;
+  padding:9px 11px!important;border-radius:9px!important;
+  font:400 15px/1.4 Tahoma,Arial,sans-serif!important;
+  letter-spacing:normal!important;text-align:left!important;
+}
+#permits .permit-card .permit-field .permit-highlight{
+  display:flex!important;align-items:flex-start!important;min-height:44px!important;
+  box-sizing:border-box!important;padding:9px 0!important;
+  font:400 15px/1.4 Tahoma,Arial,sans-serif!important;letter-spacing:normal!important;
+}
+#permits .permit-card .permit-field .tag{
+  display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
+  min-height:44px!important;box-sizing:border-box!important;padding:9px 11px!important;
+  font:400 15px/1.4 Tahoma,Arial,sans-serif!important;
+}
+#permits .permit-card .permit-note{
+  display:flex!important;flex-direction:column!important;gap:6px!important;
+  font:400 15px/1.4 Tahoma,Arial,sans-serif!important;
+}
+#permits .permit-card .permit-note textarea{
+  width:100%!important;min-height:64px!important;box-sizing:border-box!important;
+  font:400 15px/1.4 Tahoma,Arial,sans-serif!important;
+}
+#permits .permit-card .permit-band{align-items:stretch!important}
+#permits .permit-card .permit-head .permit-edit-field select{
+  min-height:44px!important;height:44px!important;box-sizing:border-box!important;
+  font:400 15px/1.4 Tahoma,Arial,sans-serif!important;
+}
 </style></head><body>
 <header><div><h1>ระบบ Work Order → Work Permit</h1><small>แยก BL1 / BL2 • บันทึกคำขอ • ติดตามรายการ Permit รายเดือน</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="installAppBtn" type="button" style="background:#f2b705;color:#142536;font-weight:700">ติดตั้งแอป</button><button id="savedNav" class="secondary">Work Permit กำลังดำเนินการขอ</button></div></header>
 <div id="cloudStatus" role="status" style="margin:10px auto;max-width:1600px;padding:8px 14px;border-radius:8px;background:#fff7d6;color:#684f00;font:14px Tahoma,sans-serif">กำลังเชื่อมต่อฐานข้อมูลกลาง...</div>
