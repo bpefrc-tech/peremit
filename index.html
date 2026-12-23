@@ -531,6 +531,10 @@ img,svg,video{max-width:100%;height:auto}
  }
 }
 
+
+/* Final safeguard: remove only the obsolete 'แสดงผล 50' statistic card. */
+.stats .stat:has(#shown), .stats .stat:has([id="shown"]){display:none!important}
+.stats{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))!important}
 </style></head><body>
 <header><div><h1>ระบบ Work Order → Work Permit</h1><small>แยก BL1 / BL2 • บันทึกคำขอ • ติดตามรายการ Permit รายเดือน</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="installAppBtn" type="button" style="background:#f2b705;color:#142536;font-weight:700">ติดตั้งแอป</button><button id="savedNav" class="secondary">Work Permit กำลังดำเนินการขอ</button></div></header>
 <div id="cloudStatus" role="status" style="margin:10px auto;max-width:1600px;padding:8px 14px;border-radius:8px;background:#fff7d6;color:#684f00;font:14px Tahoma,sans-serif">กำลังเชื่อมต่อฐานข้อมูลกลาง...</div>
@@ -953,4 +957,8 @@ $('savedCount').textContent=permits.length;refreshFilters();
 })();
 </script>
 
+
+<script>
+(()=>{function removeObsoleteDisplayCard(){document.querySelectorAll('.stats .stat').forEach(card=>{const shown=card.querySelector('#shown');const label=(card.innerText||'').replace(/\\s+/g,' ').trim();if(shown||/^แสดงผล(?:\\s|$)/.test(label))card.remove();});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',removeObsoleteDisplayCard);else removeObsoleteDisplayCard();})();
+</script>
 </body></html>
