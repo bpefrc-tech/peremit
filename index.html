@@ -730,6 +730,16 @@ img,svg,video{max-width:100%;height:auto}
 #permits .permit-card #permitNoteField{order:2!important;margin:0!important}
 #permitForm .pic-code-input{display:flex!important;align-items:stretch!important;width:100%!important}
 #permitForm .pic-code-prefix{flex:0 0 auto!important}
+
+/* Create Permit: display the exact Work Order status value as plain database text. */
+#permitForm .database-status-text{
+ display:block!important;min-width:0!important;width:100%!important;min-height:0!important;
+ height:auto!important;box-sizing:border-box!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;outline:0!important;
+ background:transparent!important;background-color:transparent!important;box-shadow:none!important;
+ color:#203747!important;font:400 16px/1.5 Tahoma,Arial,sans-serif!important;
+ letter-spacing:normal!important;text-align:left!important;white-space:normal!important;
+}
 </style></head><body>
 <header><div><h1>ระบบ Work Order → Work Permit</h1><small>แยก BL1 / BL2 • บันทึกคำขอ • ติดตามรายการ Permit รายเดือน</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="installAppBtn" type="button" style="background:#f2b705;color:#142536;font-weight:700">ติดตั้งแอป</button><button id="savedNav" class="secondary">Work Permit กำลังดำเนินการขอ</button></div></header>
 <div id="cloudStatus" role="status" style="margin:10px auto;max-width:1600px;padding:8px 14px;border-radius:8px;background:#fff7d6;color:#684f00;font:14px Tahoma,sans-serif">กำลังเชื่อมต่อฐานข้อมูลกลาง...</div>
@@ -758,7 +768,7 @@ img,svg,video{max-width:100%;height:auto}
 <form id="permitForm"><div class="formgrid">
 <div><label>Work Order</label><input id="fwo" readonly></div><div><label>BL / Location</label><input id="fbl" readonly></div>
 <div class="full"><label>Description</label><input id="fdesc" readonly></div>
-<div><label>Work Type</label><input id="ftype" readonly></div><div><label>Status</label><input id="fstatus" readonly></div>
+<div><label>Work Type</label><input id="ftype" readonly></div><div><label>Status</label><div id="fstatus" class="database-status-text" role="status" aria-live="polite">—</div></div>
 <div class="full"><label>งานพิเศษ (เลือกได้หลายรายการ)</label><div class="choices" id="specials"></div></div>
 <div class="full"><label>อุปกรณ์ที่ใช้ (เลือกได้หลายรายการ)</label><div class="choices" id="equipment"></div></div>
 <div class="full permit-date-pair"><div><label>วันที่เริ่ม</label><input type="date" id="start" lang="th-TH" title="เลือกวันที่เริ่ม" required></div><div><label>วันที่สิ้นสุด</label><input type="date" id="end" lang="th-TH" title="เลือกวันที่สิ้นสุด" required></div></div>
@@ -789,7 +799,8 @@ function renderOrders(){let list=DATA.filter(x=>x.bl===activeBL&&isVisibleWorkOr
 list=list.filter(x=>x['Work Order'].toLowerCase().includes(q)&&x.Description.toLowerCase().includes(d)&&(!t||x['Work Type']===t)&&x['Working Area'].toLowerCase().includes(a));
 $('total').textContent=DATA.filter(x=>x.bl===activeBL).length;$('orders').innerHTML=list.map(x=>`<tr><td data-label="ดำเนินการ"><button class="create-permit-btn" onclick="openPermit('${esc(x['Work Order'])}')">＋ สร้าง Permit</button></td><td data-label="Work Order"><b>${esc(x['Work Order'])}</b></td><td data-label="Description">${esc(x.Description)}</td><td data-label="Work Type"><span class="tag">${esc(x['Work Type'])}</span></td><td data-label="Status">${esc(x.Status)}</td><td data-label="Working Area">${esc(x['Working Area'])}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">ไม่พบ Work Order</td></tr>'}
 function switchBL(bl){activeBL=bl;document.querySelectorAll('[data-bl]').forEach(b=>b.classList.toggle('active',b.dataset.bl===bl));renderOrders()}
-function openPermit(wo){selected=DATA.find(x=>x['Work Order']===wo);$('fwo').value=selected['Work Order'];$('fbl').value=selected.bl;$('fdesc').value=selected.Description;$('ftype').value=selected['Work Type'];$('fstatus').value=selected.Status;$('selectedInfo').textContent='กรอกข้อมูลคำขอสำหรับ '+wo; $('modalbg').classList.remove('hidden')}
+function getWorkOrderDatabaseStatus(row){const value=row?.Status??row?.status??row?.['System Status']??row?.['User Status']??row?.['Work Order Status']??'';return String(value).trim()||'ไม่พบสถานะในฐานข้อมูล'}
+function openPermit(wo){selected=DATA.find(x=>String(x['Work Order']||'').trim()===String(wo).trim());if(!selected)return;$('fwo').value=selected['Work Order'];$('fbl').value=selected.bl;$('fdesc').value=selected.Description;$('ftype').value=selected['Work Type'];$('fstatus').textContent=getWorkOrderDatabaseStatus(selected);$('selectedInfo').textContent='กรอกข้อมูลคำขอสำหรับ '+wo; $('modalbg').classList.remove('hidden')}
 function closeModal(){$('modalbg').classList.add('hidden')}
 function showSaved(){ordersPage=false;$('ordersPage').classList.add('hidden');$('savedPage').classList.remove('hidden');renderPermits()}
 function showOrders(){ordersPage=true;$('savedPage').classList.add('hidden');$('ordersPage').classList.remove('hidden')}
