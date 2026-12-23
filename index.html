@@ -373,6 +373,26 @@ header{background:linear-gradient(115deg,#416f70 0%,#62998f 55%,#8bbca9 100%)!im
  linear-gradient(160deg,#eaf3f2 0%,#f5f9f8 55%,#e9f1f2 100%)!important}
 }
 
+
+/* Uploaded reference photo: city train scene background */
+html,body{min-height:100%;background:#dce8ed!important}
+body{position:relative!important;background:transparent!important}
+body::before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background-image:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)),url("./assets/work-permit-bg.webp");
+ background-position:center center;background-size:cover;background-repeat:no-repeat;
+}
+.wrap{background:transparent!important}
+.toolbar,.filters,.panel,.formbox,#savedPage,#workOrderPage,#wpPendingPanel{
+ background-color:rgba(255,255,255,.84)!important;
+ backdrop-filter:blur(2px);
+}
+header{background:linear-gradient(110deg,rgba(35,73,92,.91),rgba(47,108,126,.84))!important}
+@media(max-width:700px){
+ body::before{background-position:center center;background-size:cover}
+ .toolbar,.filters,.panel,.formbox,#savedPage,#workOrderPage,#wpPendingPanel{background-color:rgba(255,255,255,.88)!important}
+}
+
 </style></head><body>
 <header><div><h1>ระบบ Work Order → Work Permit</h1><small>แยก BL1 / BL2 • บันทึกคำขอ • ติดตามรายการ Permit รายเดือน</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="installAppBtn" type="button" style="background:#f2b705;color:#142536;font-weight:700">ติดตั้งแอป</button><button id="savedNav" class="secondary">Work Permit กำลังดำเนินการขอ</button></div></header>
 <div id="cloudStatus" role="status" style="margin:10px auto;max-width:1600px;padding:8px 14px;border-radius:8px;background:#fff7d6;color:#684f00;font:14px Tahoma,sans-serif">กำลังเชื่อมต่อฐานข้อมูลกลาง...</div>
