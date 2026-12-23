@@ -402,7 +402,7 @@ $('importWpAppFile').addEventListener('change',async e=>{
     localStorage.setItem('wpAppWorkOrderData',JSON.stringify(valid));
     info.textContent='นำเข้าแล้ว • '+valid.length.toLocaleString()+' รายการ';
     if(typeof renderPermits==='function')renderPermits();
-    alert('นำเข้าไฟล์ WP APPR สำเร็จ\nชีต: '+chosen.name+'\nอ่านได้: '+normalized.length.toLocaleString()+' รายการ\nบันทึก: '+valid.length.toLocaleString()+' รายการ'+(rejected?'\nตัด COMPLETE / FINISH: '+rejected.toLocaleString()+' รายการ':'')+(noBL?'\nยังระบุ BL1/BL2 ไม่ได้: '+noBL.toLocaleString()+' รายการ':'')+'\nข้อมูลจะซิงก์เข้าฐานข้อมูลกลางเมื่อเชื่อมต่อสำเร็จ');
+    alert('นำเข้าไฟล์ WP APPR สำเร็จ\nชีต: '+chosen.name+'\nอ่านได้: '+normalized.length.toLocaleString()+' รายการ\nบันทึกเฉพาะ Status = APPR: '+valid.length.toLocaleString()+' รายการ'+(rejected?'\nตัดสถานะอื่นที่ไม่ใช่ APPR: '+rejected.toLocaleString()+' รายการ':'')+'\nข้อมูลจะซิงก์เข้าฐานข้อมูลกลางเมื่อเชื่อมต่อสำเร็จ');
   }catch(err){info.textContent='นำเข้าไม่สำเร็จ';alert('นำเข้าไฟล์ WP APPR ไม่สำเร็จ: '+(err?.message||err));console.error('WP APPR import error',err);}
   finally{e.target.value='';}
 });
