@@ -309,7 +309,7 @@ function renderPendingWP(){
     const list=grouped[month].sort((a,b)=>String(a['Work Order']||'').localeCompare(String(b['Work Order']||'')));
     return '<section style="margin:14px 0"><h3 class="month" style="padding:10px;border-radius:8px">'+esc(monthLabel(month))+' <span class="muted">('+list.length+' รายการ)</span></h3><div style="overflow-x:auto"><table><thead><tr><th>Permit Req. No.</th><th>Work Order</th><th>Description</th><th>Status</th><th>สถานะ Work Permit</th></tr></thead><tbody>'+list.map(x=>{
       const req=getReq(x)||'—';
-      return '<tr><td>'+esc(req)+'</td><td><b>'+esc(x['Work Order']||'—')+'</b></td><td>'+esc(x.Description||'—')+'</td><td><span class="tag" style="color:#166534;background:#dcfce7">APPR</span></td><td><span style="color:#dc2626;font-weight:400">WP ที่ไม่ได้ใช้เข้าปฏิบัติงานจริง</span></td></tr>';
+      return '<tr><td>'+esc(req)+'</td><td><b>'+esc(x['Work Order']||'—')+'</b></td><td>'+esc(x.Description||'—')+'</td><td><span class="tag" style="color:#166534;background:#dcfce7">APPR</span></td><td><span style="color:#e58a00;font-weight:400">Work Permit กำลังดำเนินการขอ</span></td></tr>';
     }).join('')+'</tbody></table></div></section>';
   }).join(''):'<div class="empty">ไม่พบรายการ WP ที่มี Status = APPR</div>';
 }
