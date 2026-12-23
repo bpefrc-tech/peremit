@@ -304,14 +304,14 @@ function renderPendingWP(){
   const groups=Object.keys(grouped).sort((a,b)=>b.localeCompare(a));
   $('wpAppApprList').innerHTML=filtered.length?'<div class="muted" style="margin:8px 0">เลือกวันที่ Target Start และ Target Finish ได้ ระบบบันทึกอัตโนมัติและซิงก์ Supabase โดยไม่แก้ไขรายการ Permit ที่บันทึกไว้</div>'+groups.map(month=>{
     const list=grouped[month].sort((a,b)=>String(a['Work Order']||'').localeCompare(String(b['Work Order']||'')));
-    return '<section style="margin:14px 0"><h3 class="month" style="padding:10px;border-radius:8px">'+esc(monthLabel(month))+' <span class="muted">('+list.length+' รายการ)</span></h3><div style="overflow-x:auto"><table><thead><tr><th>Work Order</th><th>Description</th><th>System</th><th>Target Start</th><th>Target Finish</th></tr></thead><tbody>'+list.map(x=>{
+    return '<section style="margin:14px 0"><h3 class="month" style="padding:10px;border-radius:8px">'+esc(monthLabel(month))+' <span class="muted">('+list.length+' รายการ)</span></h3><div style="overflow-x:auto"><table><thead><tr><th>Work Order</th><th>Description</th><th>System</th><th>Target Start</th><th>Target Finish</th><th>สถานะ Work Permit</th></tr></thead><tbody>'+list.map(x=>{
       const wo=String(x['Work Order']||'');
       const safeWO=esc(wo);
       const target=x['Target Start']||x['Basic Start Date']||x['Start Date']||'';
       const finish=x['Target Finish']||x['Basic Finish Date']||x['Scheduled Finish']||x['End Date']||'';
       const location=String(x.Location||'').toUpperCase();
       const system=String(x.System||x['System Description']||(location.includes('LVS')?'LVS':location.includes('LRS')?'LRS':'')||'—');
-      return '<tr><td><b>'+safeWO+'</b></td><td>'+esc(x.Description||'—')+'</td><td>'+esc(system)+'</td><td><input aria-label="Target Start '+safeWO+'" type="date" value="'+esc(wpDateInput(target))+'" onchange="updatePendingWPField(\''+safeWO+'\',\'Target Start\',this.value)" style="min-width:145px"></td><td><input aria-label="Target Finish '+safeWO+'" type="date" value="'+esc(wpDateInput(finish))+'" onchange="updatePendingWPField(\''+safeWO+'\',\'Target Finish\',this.value)" style="min-width:145px"></td></tr>';
+      return '<tr><td><b>'+safeWO+'</b></td><td>'+esc(x.Description||'—')+'</td><td>'+esc(system)+'</td><td><input aria-label="Target Start '+safeWO+'" type="date" value="'+esc(wpDateInput(target))+'" onchange="updatePendingWPField(\''+safeWO+'\',\'Target Start\',this.value)" style="min-width:145px"></td><td><input aria-label="Target Finish '+safeWO+'" type="date" value="'+esc(wpDateInput(finish))+'" onchange="updatePendingWPField(\''+safeWO+'\',\'Target Finish\',this.value)" style="min-width:145px"></td><td><span style="color:#dc2626;font-weight:400">WP ที่ไม่ได้ใช้เข้าปฏิบัติงานจริง</span></td></tr>';
     }).join('')+'</tbody></table></div></section>';
   }).join(''):'<div class="empty">ไม่พบรายการ WP ที่มี Status = APPR</div>';
 }
