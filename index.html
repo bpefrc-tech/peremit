@@ -241,12 +241,32 @@ function closeModal(){$('modalbg').classList.add('hidden')}
 function showSaved(){ordersPage=false;$('ordersPage').classList.add('hidden');$('savedPage').classList.remove('hidden');renderPermits()}
 function showOrders(){ordersPage=true;$('savedPage').classList.add('hidden');$('ordersPage').classList.remove('hidden')}
 function isFinishedWPWorkOrder(x){const st=String(x['Work Order Status']||x['System Status']||x['User Status']||x['Order Status']||'').trim().toUpperCase();return /(^|[^A-Z])FINISH(ED)?([^A-Z]|$)/.test(st);}
+const isAPPRWPRecord=x=>String(x?.Status??'').trim().toUpperCase()==='APPR';
+function formatWPDate(value){
+  const v=String(value??'').trim();if(!v)return '—';
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let m=v.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+  if(m){const y=+m[1],mo=+m[2],d=+m[3];if(mo>=1&&mo<=12&&d>=1&&d<=31)return String(d).padStart(2,'0')+'/'+months[mo-1]+'/'+y;}
+  m=v.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+  if(m){const a=+m[1],b=+m[2],y=+m[3],d=a>12?a:b,mo=a>12?b:a;if(mo>=1&&mo<=12&&d>=1&&d<=31)return String(d).padStart(2,'0')+'/'+months[mo-1]+'/'+y;}
+  m=v.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if(m){const mo=+m[2],d=+m[3];if(mo>=1&&mo<=12&&d>=1&&d<=31)return String(d).padStart(2,'0')+'/'+months[mo-1]+'/'+m[1];}
+  const d=new Date(v);if(!Number.isNaN(d.getTime()))return String(d.getUTCDate()).padStart(2,'0')+'/'+months[d.getUTCMonth()]+'/'+d.getUTCFullYear();
+  return v;
+}
 function renderPendingWP(){
   const q=String($('wpPendingSearch')?.value||'').trim().toLowerCase();
   let rows=[];try{const raw=JSON.parse(localStorage.getItem('wpAppWorkOrderData')||'[]');rows=Array.isArray(raw)?raw:[];}catch(e){console.warn('WP APPR data invalid',e);}
-  const appr=rows.filter(x=>String(x.Status||'').trim().toUpperCase()==='APPR'&&!isFinishedWPWorkOrder(x)&&String(x['Work Order']||'').toLowerCase().includes(q));
+  const appr=rows.filter(x=>isAPPRWPRecord(x)&&String(x['Work Order']||'').toLowerCase().includes(q));
   $('wpAppApprCount').textContent=appr.length.toLocaleString()+' รายการ';
-  $('wpAppApprList').innerHTML=appr.length?'<div style="overflow-x:auto"><table><thead><tr><th>Work Order</th><th>Description</th><th>Work Type</th><th>ช่วงวันที่ปฏิบัติงาน</th><th>ช่วงเวลา</th><th>สถานะ Work Permit</th></tr></thead><tbody>'+appr.map(x=>{const ds=x['Target Start']||x['Start Date']||x['Basic Start Date']||'—',de=x['Target Finish']||x['End Date']||x['Basic Finish Date']||'—',ts=x['Target Start Time']||x['Start Time']||x['เวลาเริ่ม']||'',te=x['Target Finish Time']||x['Finish Time']||x['เวลา结束']||'';return '<tr><td><b>'+esc(x['Work Order']||'—')+'</b></td><td>'+esc(x.Description||'—')+'</td><td>'+esc(x['Work Type']||'—')+'</td><td>'+esc(ds)+' ถึง '+esc(de)+'</td><td>'+esc(ts||'—')+' ถึง '+esc(te||'—')+'</td><td><span style="color:#dc2626;font-weight:700">WP ที่ไม่ได้ใช้เข้าปฏิบัติงานจริง</span></td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">ไม่พบรายการ WP APPR</div>';
+  $('wpAppApprList').innerHTML=appr.length?'<div style="overflow-x:auto"><table><thead><tr><th>Work Order</th><th>Description</th><th>System</th><th>Target Start</th><th>Scheduled Start</th><th>Time</th><th>สถานะ Work Permit</th></tr></thead><tbody>'+appr.map(x=>{
+    const target=x['Target Start']||x['Basic Start Date']||x['Start Date']||'';
+    const scheduled=x['Scheduled Start']||x['Scheduled Start Date']||'';
+    const startTime=x['Scheduled Start Time']||x['Target Start Time']||x['Start Time']||x['เวลาเริ่ม']||'';
+    const endTime=x['Scheduled Finish Time']||x['Target Finish Time']||x['Finish Time']||x['End Time']||'';
+    const time=startTime?(endTime?startTime+' ถึง '+endTime:startTime):'—';
+    return '<tr><td><b>'+esc(x['Work Order']||'—')+'</b></td><td>'+esc(x.Description||'—')+'</td><td>'+esc(x.System||'—')+'</td><td>'+esc(formatWPDate(target))+'</td><td>'+esc(formatWPDate(scheduled))+'</td><td>'+esc(time)+'</td><td><span style="color:#dc2626;font-weight:700">WP ที่ไม่ได้ใช้เข้าปฏิบัติงานจริง</span></td></tr>';
+  }).join('')+'</tbody></table></div>':'<div class="empty">ไม่พบรายการ WP ที่มี Status = APPR</div>';
 }
 function renderPermits(){let q=String($('sq').value||'').toLowerCase(),m=$('smonth').value,pn=String($('spno').value||'').toLowerCase();permits=(Array.isArray(permits)?permits:[]).filter(p=>p&&typeof p==='object').map((p,i)=>({...p,id:String(p.id??('legacy-'+i)),wo:String(p.wo||''),desc:String(p.desc||''),req:String(p.req||''),approval:String(p.approval||''),status:String(p.status||'รออนุมัติ'),special:Array.isArray(p.special)?p.special:(p.special?[String(p.special)]:[]),equipment:Array.isArray(p.equipment)?p.equipment:(p.equipment?[String(p.equipment)]:[]),pic:String(p.pic||''),note:String(p.note||''),start:String(p.start||''),end:String(p.end||''),timeStart:String(p.timeStart||''),timeEnd:String(p.timeEnd||''),bl:['BL1','BL2'].includes(p.bl)?p.bl:(DATA.find(x=>String(x['Work Order'])===String(p.wo))?.bl||'BL1')}));let list=permits.filter(p=>p.bl===savedBL&&p.wo.toLowerCase().includes(q)&&(!m||monthOf(p)===m)&&p.req.toLowerCase().includes(pn)).sort((a,b)=>monthOf(b).localeCompare(monthOf(a)));
 let wpAppRows=[];try{const rawWp=JSON.parse(localStorage.getItem('wpAppWorkOrderData')||'[]');wpAppRows=Array.isArray(rawWp)?rawWp:[];}catch(err){console.warn('WP APP data invalid',err);}
@@ -360,19 +380,23 @@ $('importWpAppFile').addEventListener('change',async e=>{
         'Work Type':String(get(r,['Work Type','WorkType','Order Type'])??'').trim(),
         Status:String(status??'').trim(),
         'Work Order Status':String(woStatus??'').trim(),
+        System:String(get(r,['System','SAP System','System ID'])??'').trim(),
         Location:String(get(r,['Location','Functional Location','Func. Location'])??'').trim(),
         'Working Area':String(get(r,['Working Area','Work Center','Main Work Center'])??'').trim(),
         'PIC No':String(get(r,['PIC No','Person Responsible'])??'').trim(),
-        'Target Start':String(get(r,['Target Start','Basic Start Date','Scheduled Start','Start Date'])??'').trim(),
+        'Target Start':String(get(r,['Target Start','Basic Start Date','Start Date'])??'').trim(),
+        'Scheduled Start':String(get(r,['Scheduled Start','Scheduled Start Date'])??'').trim(),
         'Target Finish':String(get(r,['Target Finish','Basic Finish Date','Scheduled Finish','End Date'])??'').trim(),
-        'Target Start Time':String(get(r,['Target Start Time','Start Time','Basic Start Time','Scheduled Start Time','เวลาเริ่ม'])??'').trim(),
+        'Target Start Time':String(get(r,['Target Start Time','Start Time','Basic Start Time','เวลาเริ่ม'])??'').trim(),
+        'Scheduled Start Time':String(get(r,['Scheduled Start Time'])??'').trim(),
+        'Scheduled Finish Time':String(get(r,['Scheduled Finish Time'])??'').trim(),
         'Target Finish Time':String(get(r,['Target Finish Time','Finish Time','End Time','Basic Finish Time','Scheduled Finish Time','เวลาสิ้นสุด'])??'').trim(),
         Concession:String(concession??'').trim().toUpperCase()
       };
       out.bl=classifyBL(out);return out;
     }).filter(Boolean);
     if(!normalized.length)throw new Error('พบหัวตารางแล้ว แต่ไม่พบเลข Work Order ใต้หัวตาราง');
-    const valid=normalized.filter(x=>isVisibleWorkOrder(x)&&!isFinishedWPWorkOrder(x));
+    const valid=normalized.filter(isAPPRWPRecord);
     const rejected=normalized.length-valid.length;
     const noBL=valid.filter(x=>!x.bl).length;
     localStorage.setItem('wpAppWorkOrderData',JSON.stringify(valid));
@@ -433,7 +457,7 @@ $('savedCount').textContent=permits.length;refreshFilters();
     if(!ready || applyingRemote) return;
     let arr; try{arr=JSON.parse(raw||'[]');}catch(e){return;}
     if(!Array.isArray(arr)) return;
-    if(key==='workOrderData'||key==='wpAppWorkOrderData') arr=arr.filter(isVisibleWorkOrder);
+    if(key==='workOrderData') arr=arr.filter(isVisibleWorkOrder); else if(key==='wpAppWorkOrderData') arr=arr.filter(isAPPRWPRecord);
     const next=toMap(key,arr), old=previous[key], table=tableFor(key);
     const changed=[];
     for(let i=0;i<arr.length;i++){
@@ -454,13 +478,13 @@ $('savedCount').textContent=permits.length;refreshFilters();
     const all=[]; let from=0, step=1000;
     while(true){const {data,error}=await client.from(viewFor(key)).select('id,data').order('id').range(from,from+step-1);if(error)throw error;all.push(...(data||[]));if(!data||data.length<step)break;from+=step;}
     const rows=all.map(x=>x.data);
-    return key==='workPermitRecords'?rows:rows.filter(isVisibleWorkOrder);
+    return key==='workPermitRecords'?rows:(key==='wpAppWorkOrderData'?rows.filter(isAPPRWPRecord):rows.filter(isVisibleWorkOrder));
   }
   async function seedOrLoad(key,localArr){
     const remote=await readTable(key);
     if(remote.length){writeLocal(key,remote);previous[key]=toMap(key,remote);return remote;}
     const local=Array.isArray(localArr)?localArr:[];
-    const cleanLocal=key==='workPermitRecords'?local:local.filter(isVisibleWorkOrder);
+    const cleanLocal=key==='workPermitRecords'?local:(key==='wpAppWorkOrderData'?local.filter(isAPPRWPRecord):local.filter(isVisibleWorkOrder));
     if(cleanLocal.length){
       const rows=cleanLocal.map((item,i)=>({id:idFor(key,item,i),data:item,updated_at:new Date().toISOString()}));
       for(let i=0;i<rows.length;i+=200){const {error}=await client.from(tableFor(key)).upsert(rows.slice(i,i+200),{onConflict:'id'});if(error)throw error;}
