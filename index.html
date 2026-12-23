@@ -278,7 +278,11 @@ tr:hover td{background:#f7fbfc!important}
  #orders tbody{display:grid!important;gap:10px!important}
  #orders tbody tr{display:block!important;border:1px solid #dfe9ed!important;border-radius:14px!important;padding:10px 12px!important;box-shadow:0 4px 12px #17394b0a!important}
  #orders tbody td{display:grid!important;grid-template-columns:minmax(90px,30%) minmax(0,1fr)!important;gap:8px!important;padding:7px 2px!important;border:0!important}
- #orders tbody td:nth-child(4),#orders tbody td:nth-child(5),#orders tbody td:nth-child(6){display:none!important}
+  /* Show all Work Order fields inside each mobile card, matching desktop columns. */
+  #orders tbody td:nth-child(4),#orders tbody td:nth-child(5),#orders tbody td:nth-child(6){display:grid!important}
+  #orders tbody td:nth-child(4):before{content:"Work Type"!important}
+  #orders tbody td:nth-child(5):before{content:"Status"!important}
+  #orders tbody td:nth-child(6):before{content:"Working Area"!important}
  #orders tbody td:first-child{display:block!important;border-bottom:1px solid #edf1f4!important;margin-bottom:5px!important;padding:0 0 9px!important}
  #orders tbody td:first-child:before{display:none!important}
  #orders tbody td:nth-child(2):before{content:"Work Order"!important}
