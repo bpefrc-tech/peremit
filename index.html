@@ -237,7 +237,10 @@ table{width:100%;border-collapse:separate!important;border-spacing:0!important;m
 th{background:#eaf2f5!important;color:#365466!important;font-size:12px!important;font-weight:900!important;letter-spacing:.15px;padding:13px 12px!important;border-bottom:1px solid #dce7ec!important}
 td{padding:12px!important;border-bottom:1px solid #edf1f4!important;color:#2b414f!important}
 tr:hover td{background:#f7fbfc!important}
-#orders th:nth-child(4),#orders th:nth-child(5),#orders th:nth-child(6),#orders td:nth-child(4),#orders td:nth-child(5),#orders td:nth-child(6){display:none!important}
+/* All six Work Order columns remain visible on desktop and tablet. */
+#orders th:nth-child(4),#orders th:nth-child(5),#orders th:nth-child(6),
+#orders td:nth-child(4),#orders td:nth-child(5),#orders td:nth-child(6){display:table-cell!important}
+
 #orders tr{background:#fff}
 .create-permit-btn{border-radius:10px!important;min-height:42px!important}
 .permit-card{border:1px solid #dfe9ed!important;border-radius:16px!important;padding:15px!important;margin:12px 0!important;box-shadow:0 4px 14px #16394c0a!important}
