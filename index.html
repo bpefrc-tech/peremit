@@ -605,20 +605,26 @@ img,svg,video{max-width:100%;height:auto}
 }
 
 /* Explicit final style for the saved Permit request summary card. */
-#savedRequestsShortcut,
-#savedRequestsShortcut:hover,
-#savedRequestsShortcut:focus,
-#savedRequestsShortcut:active{
- background:#fff4c2!important;
- background-color:#fff4c2!important;
- color:#d00000!important;
+/* Final high-specificity yellow background for the Permit request card. */
+.panel>.stats.summary-only>button#savedRequestsShortcut,
+.panel>.stats.summary-only>button#savedRequestsShortcut:hover,
+.panel>.stats.summary-only>button#savedRequestsShortcut:focus,
+.panel>.stats.summary-only>button#savedRequestsShortcut:active{
+ -webkit-appearance:none!important;
+ appearance:none!important;
+ background:#fff1a8!important;
+ background-color:#fff1a8!important;
+ background-image:none!important;
+ color:#c00000!important;
  font-weight:400!important;
- border:1px solid #f0df9a!important;
+ border:1px solid #e8cf70!important;
  box-shadow:none!important;
+ filter:none!important;
 }
-#savedRequestsShortcut span,
-#savedRequestsShortcut b{
- color:#d00000!important;
+.panel>.stats.summary-only>button#savedRequestsShortcut span,
+.panel>.stats.summary-only>button#savedRequestsShortcut b{
+ background:transparent!important;
+ color:#c00000!important;
  font-weight:400!important;
 }
 </style></head><body>
