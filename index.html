@@ -284,8 +284,10 @@ $('importWpAppFile').addEventListener('change',async e=>{
         Location:String(get(r,['Location','Functional Location','Func. Location'])??'').trim(),
         'Working Area':String(get(r,['Working Area','Work Center','Main Work Center'])??'').trim(),
         'PIC No':String(get(r,['PIC No','Person Responsible'])??'').trim(),
-        'Target Start':String(get(r,['Target Start','Basic Start Date','Scheduled Start'])??'').trim(),
-        'Target Finish':String(get(r,['Target Finish','Basic Finish Date','Scheduled Finish'])??'').trim(),
+        'Target Start':String(get(r,['Target Start','Basic Start Date','Scheduled Start','Start Date'])??'').trim(),
+        'Target Finish':String(get(r,['Target Finish','Basic Finish Date','Scheduled Finish','End Date'])??'').trim(),
+        'Target Start Time':String(get(r,['Target Start Time','Start Time','Basic Start Time','Scheduled Start Time','เวลาเริ่ม'])??'').trim(),
+        'Target Finish Time':String(get(r,['Target Finish Time','Finish Time','End Time','Basic Finish Time','Scheduled Finish Time','เวลาสิ้นสุด'])??'').trim(),
         Concession:String(concession??'').trim().toUpperCase()
       };
       out.bl=classifyBL(out);return out;
