@@ -294,6 +294,63 @@ tr:hover td{background:#f7fbfc!important}
  .permit-band,.permit-band[style]{grid-template-columns:1fr!important}
  .modal{border-radius:18px 18px 0 0!important;padding:16px 14px calc(16px + env(safe-area-inset-bottom))!important}
 }
+
+/* Soft, light background refresh requested by user */
+:root{
+  --bg:#f3f8f8;--line:#dfeaec;--navy:#24505a;--blue:#4d9da0;
+  --lm-green:#64b99a;--lm-deep:#3d927d;--lm-ink:#29464a;--lm-muted:#71888a;
+}
+html,body{min-height:100%;background-color:#f3f8f8!important}
+body{
+  background:
+    radial-gradient(ellipse at 8% 4%,rgba(194,232,222,.52),transparent 34%),
+    radial-gradient(ellipse at 94% 18%,rgba(208,230,241,.58),transparent 32%),
+    linear-gradient(180deg,#f0f7f6 0%,#f8fbfb 48%,#f2f7f8 100%)!important;
+  color:#29464a!important;
+}
+header{
+  background:linear-gradient(112deg,#477f79 0%,#65a99a 52%,#8bc9b1 100%)!important;
+  box-shadow:0 5px 18px rgba(61,116,108,.14)!important;
+}
+.toolbar,.filters,.panel,.formbox,.permit-card{
+  background:rgba(255,255,255,.94)!important;
+  border-color:#e0ebea!important;
+  box-shadow:0 4px 18px rgba(48,91,92,.055)!important;
+}
+.toolbar{border-left-color:#82c9ae!important}
+.filters{border-top-color:#cce8dd!important}
+.tab.active,button:not(.secondary):not(.red){
+  background:#68ad96!important;
+}
+button.secondary{background:#edf5f3!important;color:#416b61!important}
+input,select,textarea{border-color:#d7e5e3!important;background:#fff!important}
+input:focus,select:focus,textarea:focus{border-color:#75bda5!important;box-shadow:0 0 0 3px rgba(117,189,165,.18)!important}
+th{background:#edf6f3!important;color:#466d61!important}
+tr:hover td{background:#f7fbfa!important}
+.stat,.saved-stat{background:#eff7f4!important;border-color:#e0eee8!important}
+.tag{background:#eaf5f0!important;color:#4b8872!important}
+.workorder-title{background:linear-gradient(110deg,#dcefe8,#e7f3f5)!important;color:#3c7164!important;border:1px solid #d4e8e1!important}
+.workorder-title-text{color:#3c7164!important}
+.import-icon-btn{background:#eef7f3!important;color:#4d927b!important;border:1px solid #d9ebe3!important}
+.permitrow.duplicate td{background:#fff8dc!important}
+.permit-card.duplicate{background:#fffdf5!important;border-color:#eadb9a!important}
+@media(min-width:701px) and (max-width:1100px){
+  .wrap{padding:14px!important}
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .permit-band{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .tablewrap{max-width:100%;overflow:auto}
+}
+@media(max-width:700px){
+  body{background:linear-gradient(180deg,#eff7f5 0%,#f8fbfb 55%,#f2f7f8 100%)!important}
+  header{background:linear-gradient(125deg,#477f79,#78b9a4)!important}
+  .workorder-title{background:linear-gradient(110deg,#dcefe8,#e7f3f5)!important}
+  .import-actions{gap:20px!important}
+  .import-icon-btn{box-shadow:0 3px 10px rgba(65,115,103,.09)!important}
+  .modal{background:#fff!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
 </style></head><body>
 <header><div><h1>ระบบ Work Order → Work Permit</h1><small>แยก BL1 / BL2 • บันทึกคำขอ • ติดตามรายการ Permit รายเดือน</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="installAppBtn" type="button" style="background:#f2b705;color:#142536;font-weight:700">ติดตั้งแอป</button><button id="savedNav" class="secondary">Work Permit กำลังดำเนินการขอ</button></div></header>
 <div id="cloudStatus" role="status" style="margin:10px auto;max-width:1600px;padding:8px 14px;border-radius:8px;background:#fff7d6;color:#684f00;font:14px Tahoma,sans-serif">กำลังเชื่อมต่อฐานข้อมูลกลาง...</div>
