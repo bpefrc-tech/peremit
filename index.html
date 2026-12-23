@@ -289,7 +289,7 @@ function renderPendingWP(){
     const [y,m]=key.split('-').map(Number);
     return new Date(y,m-1,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'});
   };
-  const getReq=x=>String(x['Permit Req. No.']||x['Permit Req No.']||x['Permit Req No']||x['Permit Request No.']||x['Permit Request No']||x['Permit Req. Number']||x.req||'').trim();
+  const getReq=x=>String(x['Permit Req. No.']||x['Permit Req No.']||x['Permit Req No']||x['Permit Request No.']||x['Permit Request No']||x['Permit Req. Number']||x['Permit Request Number']||x['Permit Req Number']||x['Permit Request']||x['Permit Req']||x['PR No']||x['PR Number']||x.req||'').trim();
   const months=[...new Set(appr.map(x=>monthKey(x['Target Start']||x['Basic Start Date']||x['Start Date']||'')))].sort().reverse();
   if(monthSelect){
     monthSelect.innerHTML='<option value="">ทุกเดือน</option>'+months.map(m=>'<option value="'+esc(m)+'">'+esc(monthLabel(m))+'</option>').join('');
@@ -421,6 +421,7 @@ $('importWpAppFile').addEventListener('change',async e=>{
       const concession=get(r,['Concession','BL','BL / Location','Business Location']);
       const out={
         'Work Order':String(wo).trim(),
+        'Permit Req. No.':String(get(r,['Permit Req. No.','Permit Req No.','Permit Req No','Permit Request No.','Permit Request No','Permit Req. Number','Permit Request Number','Permit Req Number','Permit Request','Permit Req','PR No','PR Number'])??'').trim(),
         Description:String(get(r,['Description','Order Description','Short Text','คำอธิบาย'])??'').trim(),
         'Work Type':String(get(r,['Work Type','WorkType','Order Type'])??'').trim(),
         Status:String(status??'').trim(),
