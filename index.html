@@ -256,11 +256,11 @@ function formatWPDate(value){
 }
 function wpDateInput(value){
   const v=String(value??'').trim();if(!v)return '';
-  let m=v.match(/^(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})$/);
+  let m=v.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
   if(m)return m[1]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0');
-  m=v.match(/^(\\d{1,2})[-/.](\\d{1,2})[-/.](\\d{4})$/);
+  m=v.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
   if(m){const a=+m[1],b=+m[2],y=m[3],d=a>12?a:b,mo=a>12?b:a;if(mo>=1&&mo<=12&&d>=1&&d<=31)return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
-  m=v.match(/^(\\d{4})(\\d{2})(\\d{2})$/);if(m)return m[1]+'-'+m[2]+'-'+m[3];
+  m=v.match(/^(\d{4})(\d{2})(\d{2})$/);if(m)return m[1]+'-'+m[2]+'-'+m[3];
   return '';
 }
 function updatePendingWPField(wo,field,value){
@@ -282,7 +282,7 @@ function renderPendingWP(){
   const appr=rows.filter(x=>isAPPRWPRecord(x));
   const monthKey=value=>{
     const iso=wpDateInput(value);
-    return iso&&/^\\d{4}-\\d{2}-\\d{2}$/.test(iso)?iso.slice(0,7):'ไม่ระบุเดือน';
+    return iso&&/^\d{4}-\d{2}-\d{2}$/.test(iso)?iso.slice(0,7):'ไม่ระบุเดือน';
   };
   const monthLabel=key=>{
     if(key==='ไม่ระบุเดือน')return key;
@@ -290,7 +290,7 @@ function renderPendingWP(){
     return new Date(y,m-1,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'});
   };
   const getReq=x=>{const direct=x['Permit Req. No.']||x['Permit Req No.']||x['Permit Req No']||x['Permit Request No.']||x['Permit Request No']||x['Permit Req. Number']||x['Permit Request Number']||x['Permit Req Number']||x['Permit Request']||x['Permit Req']||x['Purchase Requisition']||x['Purchase Req.']||x['Requisition Number']||x['PR No']||x['PR Number']||x.req;if(direct)return String(direct).trim();const norm=k=>String(k).toLowerCase().replace(/[^a-z0-9]/g,'');const key=Object.keys(x).find(k=>{const h=norm(k);return (h.includes('permit')&&(h.includes('req')||h.includes('requisition')))||(h.includes('purchase')&&(h.includes('req')||h.includes('requisition')))||h==='pr'||h==='prno'||h==='prnumber';});return key?String(x[key]??'').trim():'';};
-  const months=[...new Set(appr.map(x=>monthKey(x['Target Start']||x['Basic Start Date']||x['Start Date']||'')))].sort().reverse();
+  const months=[...new Set(appr.map(x=>monthKey(x['Target Start']||'')))].sort().reverse();
   if(monthSelect){
     monthSelect.innerHTML='<option value="">ทุกเดือน</option>'+months.map(m=>'<option value="'+esc(m)+'">'+esc(monthLabel(m))+'</option>').join('');
     monthSelect.value=months.includes(selectedMonth)?selectedMonth:'';
