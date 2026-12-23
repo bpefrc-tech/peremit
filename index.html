@@ -589,6 +589,20 @@ img,svg,video{max-width:100%;height:auto}
  .panel>.stats.summary-only{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
  .panel>.stats.summary-only>.stat,.panel>.stats.summary-only>.saved-stat{min-height:104px!important;padding:10px!important}
 }
+
+/* Saved Permit summary card: white background, red regular-weight text. */
+.panel>.stats.summary-only>.saved-stat{
+ background:#fff!important;
+ color:#d32f2f!important;
+ border:1px solid #e5e7eb!important;
+ box-shadow:none!important;
+ font-weight:400!important;
+}
+.panel>.stats.summary-only>.saved-stat span,
+.panel>.stats.summary-only>.saved-stat b{
+ color:#d32f2f!important;
+ font-weight:400!important;
+}
 </style></head><body>
 <header><div><h1>ระบบ Work Order → Work Permit</h1><small>แยก BL1 / BL2 • บันทึกคำขอ • ติดตามรายการ Permit รายเดือน</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="installAppBtn" type="button" style="background:#f2b705;color:#142536;font-weight:700">ติดตั้งแอป</button><button id="savedNav" class="secondary">Work Permit กำลังดำเนินการขอ</button></div></header>
 <div id="cloudStatus" role="status" style="margin:10px auto;max-width:1600px;padding:8px 14px;border-radius:8px;background:#fff7d6;color:#684f00;font:14px Tahoma,sans-serif">กำลังเชื่อมต่อฐานข้อมูลกลาง...</div>
@@ -602,7 +616,7 @@ img,svg,video{max-width:100%;height:auto}
 <div><label>กรอง Work Type</label><select id="wtype"><option value="">ทั้งหมด</option></select></div>
 <div><label>Working Area</label><input id="area" placeholder="เช่น BL01"></div>
 </div>
-<div class="panel"><div class="stats summary-only"><div class="stat"><span class="muted">Work Order ทั้งหมด</span><b id="total">0</b></div><button type="button" class="stat saved-stat" id="savedRequestsShortcut" onclick="window.showSavedPage()" title="เปิดรายการ Permit ที่บันทึกแล้ว"><span class="muted">คำขอที่บันทึก</span><b id="savedCount">0</b></button></div>
+<div class="panel"><div class="stats summary-only"><div class="stat"><span class="muted">Work Order ทั้งหมด</span><b id="total">0</b></div><button type="button" class="stat saved-stat" id="savedRequestsShortcut" onclick="window.showSavedPage()" title="เปิดรายการ Permit ที่บันทึกแล้ว"><span class="muted">คำขอ Permit</span><b id="savedCount">0</b></button></div>
 <div class="tablewrap"><table><thead><tr><th>ดำเนินการ</th><th>Work Order</th><th>Description</th><th>Work Type</th><th>Status</th><th>Working Area</th></tr></thead><tbody id="orders"></tbody></table></div></div>
 </div>
 <div id="savedPage" class="hidden">
