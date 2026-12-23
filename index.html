@@ -393,6 +393,44 @@ header{background:linear-gradient(110deg,rgba(35,73,92,.91),rgba(47,108,126,.84)
  .toolbar,.filters,.panel,.formbox,#savedPage,#workOrderPage,#wpPendingPanel{background-color:rgba(255,255,255,.88)!important}
 }
 
+
+/* CROSS-PLATFORM FINAL OVERRIDE: use the supplied city-train photo on every screen */
+html,body{min-height:100%;background:#dce8ed!important}
+body{position:relative!important;background:transparent!important;isolation:isolate}
+body::before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background-image:linear-gradient(rgba(8,28,38,.14),rgba(8,28,38,.14)),url("./assets/work-permit-bg.webp")!important;
+ background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;
+}
+.wrap,body>.wrap{background:transparent!important}
+.toolbar,.filters,.panel,.formbox,#savedPage,#workOrderPage,#wpPendingPanel{
+ background-color:rgba(255,255,255,.90)!important;
+ -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)
+}
+header{background:linear-gradient(110deg,rgba(35,73,92,.93),rgba(47,108,126,.88))!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,input,select,textarea{touch-action:manipulation}
+input,select,textarea{font-size:16px}
+.tablewrap{max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+table{max-width:100%}
+img,svg,video{max-width:100%;height:auto}
+@supports(padding:max(0px)){
+ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+}
+@media(max-width:700px){
+ body::before{background-position:center center!important;background-size:cover!important}
+ .wrap{width:100%!important;max-width:100%!important}
+ .toolbar,.filters,.panel,.formbox,#savedPage,#workOrderPage,#wpPendingPanel{background-color:rgba(255,255,255,.92)!important}
+ .tablewrap{width:100%;overflow-x:auto!important}
+ button{min-height:40px}
+}
+@media(min-width:701px){
+ body::before{background-attachment:fixed}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
 </style></head><body>
 <header><div><h1>ระบบ Work Order → Work Permit</h1><small>แยก BL1 / BL2 • บันทึกคำขอ • ติดตามรายการ Permit รายเดือน</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="installAppBtn" type="button" style="background:#f2b705;color:#142536;font-weight:700">ติดตั้งแอป</button><button id="savedNav" class="secondary">Work Permit กำลังดำเนินการขอ</button></div></header>
 <div id="cloudStatus" role="status" style="margin:10px auto;max-width:1600px;padding:8px 14px;border-radius:8px;background:#fff7d6;color:#684f00;font:14px Tahoma,sans-serif">กำลังเชื่อมต่อฐานข้อมูลกลาง...</div>
