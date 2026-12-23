@@ -481,6 +481,56 @@ img,svg,video{max-width:100%;height:auto}
  .permit-date-band input,.permit-time-band input{font-size:12px!important;padding:8px 5px!important}
 }
 
+
+/* Corrective responsive layout: paired dates/times must remain side-by-side */
+#permitForm .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#permitForm .formgrid>.permit-date-pair,
+#permitForm .formgrid>.permit-time-pair{grid-column:1/-1!important}
+#permitForm .permit-date-pair,
+#permitForm .permit-time-pair{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ width:100%;gap:12px!important;min-width:0
+}
+#permitForm .permit-date-pair>div,
+#permitForm .permit-time-pair>div{min-width:0}
+#permitForm .permit-date-pair input,
+#permitForm .permit-time-pair input{width:100%!important;min-width:0!important}
+#orders tbody td:first-child{text-align:left!important}
+#orders tbody td:first-child .create-permit-btn{
+ display:inline-flex!important;width:auto!important;min-width:132px;max-width:100%;
+ margin:0!important;justify-content:center;white-space:nowrap
+}
+#permits .permit-card .permit-band.permit-date-band,
+#permits .permit-card .permit-band.permit-time-band{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:10px!important;width:100%;align-items:start
+}
+#permits .permit-card .permit-band.permit-date-band .permit-field,
+#permits .permit-card .permit-band.permit-time-band .permit-field{min-width:0}
+#permits .permit-card .permit-band.permit-date-band input,
+#permits .permit-card .permit-band.permit-time-band input{width:100%!important;min-width:0!important}
+@media(max-width:850px){
+ #permitForm .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #permitForm .formgrid>.full{grid-column:1/-1!important}
+ #permitForm .permit-date-pair,#permitForm .permit-time-pair{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important
+ }
+ #permits .permit-card .permit-band.permit-date-band,
+ #permits .permit-card .permit-band.permit-time-band{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important
+ }
+}
+@media(max-width:480px){
+ #permitForm .permit-date-pair,#permitForm .permit-time-pair,
+ #permits .permit-card .permit-band.permit-date-band,
+ #permits .permit-card .permit-band.permit-time-band{gap:6px!important}
+ #permitForm .permit-date-pair input,#permitForm .permit-time-pair input,
+ #permits .permit-card .permit-band.permit-date-band input,
+ #permits .permit-card .permit-band.permit-time-band input{
+  font-size:14px!important;padding:8px 4px!important
+ }
+}
+
 </style></head><body>
 <header><div><h1>ระบบ Work Order → Work Permit</h1><small>แยก BL1 / BL2 • บันทึกคำขอ • ติดตามรายการ Permit รายเดือน</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="installAppBtn" type="button" style="background:#f2b705;color:#142536;font-weight:700">ติดตั้งแอป</button><button id="savedNav" class="secondary">Work Permit กำลังดำเนินการขอ</button></div></header>
 <div id="cloudStatus" role="status" style="margin:10px auto;max-width:1600px;padding:8px 14px;border-radius:8px;background:#fff7d6;color:#684f00;font:14px Tahoma,sans-serif">กำลังเชื่อมต่อฐานข้อมูลกลาง...</div>
