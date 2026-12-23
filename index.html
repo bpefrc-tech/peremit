@@ -199,7 +199,7 @@ tr:hover td{background:#f5fcf7}
 <div class="filters" style="grid-template-columns:repeat(3,minmax(140px,1fr))"><div><label>ค้นหา Work Order</label><input id="sq" placeholder="เลข Work Order"></div><div><label>เดือน</label><select id="smonth"><option value="">ทุกเดือน</option></select></div><div><label>ค้นหา Permit Req. No.</label><input id="spno" placeholder="Permit Req. No."></div></div>
 <div class="tabs" style="margin:12px 0"><button type="button" class="tab active" id="showPermitRecords">Permit ที่บันทึกแล้ว</button><button type="button" class="tab" id="showWpPending" style="color:#dc2626;font-weight:800">WP คงค้างในระบบ</button></div>
 <div id="permitRecordsPanel"><div class="panel"><div id="permits"></div></div></div>
-<div id="wpPendingPanel" class="hidden"><div class="panel" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><div><b style="color:#dc2626;font-weight:800">WP คงค้างในระบบ</b><div class="muted">แสดงเฉพาะรายการ Status = APPR สำหรับตรวจสอบเท่านั้น ไม่สร้าง Permit ซ้ำและไม่แก้ไข Permit เดิม</div></div><span class="tag" id="wpAppApprCount">0 รายการ</span></div><div style="margin-top:12px"><label for="wpPendingSearch">ค้นหา Work Order</label><input id="wpPendingSearch" placeholder="พิมพ์เลข Work Order เพื่อค้นหา"></div><div id="wpAppApprList" style="margin-top:10px"></div></div></div>
+<div id="wpPendingPanel" class="hidden"><div class="panel" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><div><b style="color:#dc2626;font-weight:800">WP คงค้างในระบบ</b><div class="muted">แสดงเฉพาะรายการ Status = APPR สำหรับตรวจสอบเท่านั้น ไม่สร้าง Permit ซ้ำและไม่แก้ไข Permit เดิม</div></div><span class="tag" id="wpAppApprCount">0 รายการ</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px"><div><label for="wpPendingSearch">ค้นหา Work Order</label><input id="wpPendingSearch" placeholder="พิมพ์เลข Work Order เพื่อค้นหา" style="width:100%"></div><div><label for="wpPendingMonth">ตัวกรองตามเดือน</label><select id="wpPendingMonth" style="width:100%"><option value="">ทุกเดือน</option></select></div></div><div id="wpAppApprList" style="margin-top:10px"></div></div></div>
 </div></div>
 <div id="modalbg" class="modalbg hidden"><div class="modal"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">สร้างคำขอ Work Permit</h2><button class="secondary" id="close">ปิด</button></div><p class="muted" id="selectedInfo"></p>
 <form id="permitForm"><div class="formgrid">
@@ -275,18 +275,45 @@ function updatePendingWPField(wo,field,value){
 }
 function renderPendingWP(){
   const q=String($('wpPendingSearch')?.value||'').trim().toLowerCase();
+  const monthSelect=$('wpPendingMonth');
+  const selectedMonth=monthSelect?.value||'';
   let rows=[];try{const raw=JSON.parse(localStorage.getItem('wpAppWorkOrderData')||'[]');rows=Array.isArray(raw)?raw:[];}catch(e){console.warn('WP APPR data invalid',e);}
-  const appr=rows.filter(x=>isAPPRWPRecord(x)&&String(x['Work Order']||'').toLowerCase().includes(q));
-  $('wpAppApprCount').textContent=appr.length.toLocaleString()+' รายการ';
-  $('wpAppApprList').innerHTML=appr.length?'<div class="muted" style="margin:8px 0">แก้ไขวันที่และเวลาได้โดยเลือกช่อง ระบบจะบันทึกและซิงก์ฐานข้อมูลกลางอัตโนมัติ</div><div style="overflow-x:auto"><table><thead><tr><th>Work Order</th><th>Description</th><th>System</th><th>Target Start</th><th>Scheduled Start</th><th>เวลาเริ่ม</th><th>เวลาสิ้นสุด</th><th>สถานะ Work Permit</th></tr></thead><tbody>'+appr.map(x=>{
-    const wo=String(x['Work Order']||'');
-    const target=x['Target Start']||x['Basic Start Date']||x['Start Date']||'';
-    const scheduled=x['Scheduled Start']||x['Scheduled Start Date']||'';
-    const startTime=x['Scheduled Start Time']||x['Target Start Time']||x['Start Time']||x['เวลาเริ่ม']||'';
-    const endTime=x['Scheduled Finish Time']||x['Target Finish Time']||x['Finish Time']||x['End Time']||'';
-    const safeWO=esc(wo);
-    return '<tr><td><b>'+safeWO+'</b></td><td>'+esc(x.Description||'—')+'</td><td>'+esc(x.System||'—')+'</td><td><input aria-label="Target Start '+safeWO+'" type="date" value="'+esc(wpDateInput(target))+'" onchange="updatePendingWPField(\''+safeWO+'\',\'Target Start\',this.value)" style="min-width:145px"></td><td><input aria-label="Scheduled Start '+safeWO+'" type="date" value="'+esc(wpDateInput(scheduled))+'" onchange="updatePendingWPField(\''+safeWO+'\',\'Scheduled Start\',this.value)" style="min-width:145px"></td><td><input aria-label="เวลาเริ่ม '+safeWO+'" type="time" value="'+esc(String(startTime).slice(0,5))+'" onchange="updatePendingWPField(\''+safeWO+'\',\'Scheduled Start Time\',this.value)" style="min-width:110px"></td><td><input aria-label="เวลาสิ้นสุด '+safeWO+'" type="time" value="'+esc(String(endTime).slice(0,5))+'" onchange="updatePendingWPField(\''+safeWO+'\',\'Scheduled Finish Time\',this.value)" style="min-width:110px"></td><td><span style="color:#dc2626;font-weight:700">WP ที่ไม่ได้ใช้เข้าปฏิบัติงานจริง</span></td></tr>';
-  }).join('')+'</tbody></table></div>':'<div class="empty">ไม่พบรายการ WP ที่มี Status = APPR</div>';
+  const appr=rows.filter(x=>isAPPRWPRecord(x));
+  const monthKey=value=>{
+    const iso=wpDateInput(value);
+    return iso&&/^\d{4}-\d{2}-\d{2}$/.test(iso)?iso.slice(0,7):'ไม่ระบุเดือน';
+  };
+  const monthLabel=key=>{
+    if(key==='ไม่ระบุเดือน')return key;
+    const [y,m]=key.split('-').map(Number);
+    return new Date(y,m-1,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'});
+  };
+  const months=[...new Set(appr.map(x=>monthKey(x['Target Start']||x['Basic Start Date']||x['Start Date']||'')))].sort().reverse();
+  if(monthSelect){
+    monthSelect.innerHTML='<option value="">ทุกเดือน</option>'+months.map(m=>'<option value="'+esc(m)+'">'+esc(monthLabel(m))+'</option>').join('');
+    monthSelect.value=months.includes(selectedMonth)?selectedMonth:'';
+  }
+  const filtered=appr.filter(x=>{
+    const wo=String(x['Work Order']||'').toLowerCase();
+    const key=monthKey(x['Target Start']||x['Basic Start Date']||x['Start Date']||'');
+    return wo.includes(q)&&(!monthSelect?.value||key===monthSelect.value);
+  });
+  $('wpAppApprCount').textContent=filtered.length.toLocaleString()+' รายการ';
+  const grouped={};
+  filtered.forEach(x=>{const key=monthKey(x['Target Start']||x['Basic Start Date']||x['Start Date']||'');(grouped[key]??=[]).push(x);});
+  const groups=Object.keys(grouped).sort((a,b)=>b.localeCompare(a));
+  $('wpAppApprList').innerHTML=filtered.length?'<div class="muted" style="margin:8px 0">เลือกวันที่ Target Start และ Target Finish ได้ ระบบบันทึกอัตโนมัติและซิงก์ Supabase โดยไม่แก้ไขรายการ Permit ที่บันทึกไว้</div>'+groups.map(month=>{
+    const list=grouped[month].sort((a,b)=>String(a['Work Order']||'').localeCompare(String(b['Work Order']||'')));
+    return '<section style="margin:14px 0"><h3 class="month" style="padding:10px;border-radius:8px">'+esc(monthLabel(month))+' <span class="muted">('+list.length+' รายการ)</span></h3><div style="overflow-x:auto"><table><thead><tr><th>Work Order</th><th>Description</th><th>System</th><th>Target Start</th><th>Target Finish</th></tr></thead><tbody>'+list.map(x=>{
+      const wo=String(x['Work Order']||'');
+      const safeWO=esc(wo);
+      const target=x['Target Start']||x['Basic Start Date']||x['Start Date']||'';
+      const finish=x['Target Finish']||x['Basic Finish Date']||x['Scheduled Finish']||x['End Date']||'';
+      const location=String(x.Location||'').toUpperCase();
+      const system=String(x.System||x['System Description']||(location.includes('LVS')?'LVS':location.includes('LRS')?'LRS':'')||'—');
+      return '<tr><td><b>'+safeWO+'</b></td><td>'+esc(x.Description||'—')+'</td><td>'+esc(system)+'</td><td><input aria-label="Target Start '+safeWO+'" type="date" value="'+esc(wpDateInput(target))+'" onchange="updatePendingWPField(\''+safeWO+'\',\'Target Start\',this.value)" style="min-width:145px"></td><td><input aria-label="Target Finish '+safeWO+'" type="date" value="'+esc(wpDateInput(finish))+'" onchange="updatePendingWPField(\''+safeWO+'\',\'Target Finish\',this.value)" style="min-width:145px"></td></tr>';
+    }).join('')+'</tbody></table></div></section>';
+  }).join(''):'<div class="empty">ไม่พบรายการ WP ที่มี Status = APPR</div>';
 }
 
 function renderPermits(){let q=String($('sq').value||'').toLowerCase(),m=$('smonth').value,pn=String($('spno').value||'').toLowerCase();permits=(Array.isArray(permits)?permits:[]).filter(p=>p&&typeof p==='object').map((p,i)=>({...p,id:String(p.id??('legacy-'+i)),wo:String(p.wo||''),desc:String(p.desc||''),req:String(p.req||''),approval:String(p.approval||''),status:String(p.status||'รออนุมัติ'),special:Array.isArray(p.special)?p.special:(p.special?[String(p.special)]:[]),equipment:Array.isArray(p.equipment)?p.equipment:(p.equipment?[String(p.equipment)]:[]),pic:String(p.pic||''),note:String(p.note||''),start:String(p.start||''),end:String(p.end||''),timeStart:String(p.timeStart||''),timeEnd:String(p.timeEnd||''),bl:['BL1','BL2'].includes(p.bl)?p.bl:(DATA.find(x=>String(x['Work Order'])===String(p.wo))?.bl||'BL1')}));let list=permits.filter(p=>p.bl===savedBL&&p.wo.toLowerCase().includes(q)&&(!m||monthOf(p)===m)&&p.req.toLowerCase().includes(pn)).sort((a,b)=>monthOf(b).localeCompare(monthOf(a)));
@@ -445,7 +472,7 @@ document.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>switchBL(b.datas
 document.querySelectorAll('[data-sbl]').forEach(b=>b.onclick=()=>{savedBL=b.dataset.sbl;document.querySelectorAll('[data-sbl]').forEach(x=>x.classList.toggle('active',x.dataset.sbl===savedBL));renderPermits()});
 $('showPermitRecords').onclick=()=>{$('permitRecordsPanel').classList.remove('hidden');$('wpPendingPanel').classList.add('hidden');$('showPermitRecords').classList.add('active');$('showWpPending').classList.remove('active');};
 $('showWpPending').onclick=()=>{$('permitRecordsPanel').classList.add('hidden');$('wpPendingPanel').classList.remove('hidden');$('showWpPending').classList.add('active');$('showPermitRecords').classList.remove('active');renderPendingWP();};
-$('wpPendingSearch').addEventListener('input',renderPendingWP);
+$('wpPendingSearch').addEventListener('input',renderPendingWP);$('wpPendingMonth').addEventListener('change',renderPendingWP);
 ['qwo','qdesc','wtype','area'].forEach(id=>$(id).addEventListener('input',renderOrders));
 ['sq','smonth','spno'].forEach(id=>$(id).addEventListener('input',renderPermits));
 window.showSavedPage=showSaved;window.showOrdersPage=showOrders;$('savedNav').onclick=showSaved;$('savedRequestsShortcut').onclick=showSaved;$('back').onclick=showOrders;$('close').onclick=closeModal;$('cancel').onclick=closeModal;
