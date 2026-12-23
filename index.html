@@ -451,6 +451,36 @@ img,svg,video{max-width:100%;height:auto}
  .panel table th,.panel table td{padding:8px 7px!important;font-size:12px!important}
 }
 
+
+/* Final layout refinement: left-aligned action and paired date/time fields */
+#orders tbody td:first-child{ text-align:left!important; justify-items:start!important; }
+#orders tbody td:first-child .create-permit-btn{
+ display:inline-flex!important;align-items:center;justify-content:center;
+ width:auto!important;max-width:100%;margin:0!important;white-space:nowrap;
+}
+#orders tbody tr{vertical-align:top}
+.permit-date-band,.permit-time-band{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:12px!important;align-items:start
+}
+.permit-date-pair,.permit-time-pair{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:12px!important;grid-column:1/-1!important;min-width:0
+}
+.permit-date-pair>div,.permit-time-pair>div{min-width:0}
+.permit-date-pair input,.permit-time-pair input,
+.permit-date-band input,.permit-time-band input{width:100%!important;min-width:0!important}
+@media(max-width:700px){
+ #orders tbody td:first-child{display:block!important;text-align:left!important;padding:0 0 9px!important}
+ #orders tbody td:first-child .create-permit-btn{width:auto!important;min-width:132px!important}
+ .permit-date-pair,.permit-time-pair,.permit-date-band,.permit-time-band{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important
+ }
+ .permit-date-pair label,.permit-time-pair label{font-size:12px!important}
+ .permit-date-pair input,.permit-time-pair input,
+ .permit-date-band input,.permit-time-band input{font-size:12px!important;padding:8px 5px!important}
+}
+
 </style></head><body>
 <header><div><h1>ระบบ Work Order → Work Permit</h1><small>แยก BL1 / BL2 • บันทึกคำขอ • ติดตามรายการ Permit รายเดือน</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="installAppBtn" type="button" style="background:#f2b705;color:#142536;font-weight:700">ติดตั้งแอป</button><button id="savedNav" class="secondary">Work Permit กำลังดำเนินการขอ</button></div></header>
 <div id="cloudStatus" role="status" style="margin:10px auto;max-width:1600px;padding:8px 14px;border-radius:8px;background:#fff7d6;color:#684f00;font:14px Tahoma,sans-serif">กำลังเชื่อมต่อฐานข้อมูลกลาง...</div>
@@ -482,8 +512,8 @@ img,svg,video{max-width:100%;height:auto}
 <div><label>Work Type</label><input id="ftype" readonly></div><div><label>Status</label><input id="fstatus" readonly></div>
 <div class="full"><label>งานพิเศษ (เลือกได้หลายรายการ)</label><div class="choices" id="specials"></div></div>
 <div class="full"><label>อุปกรณ์ที่ใช้ (เลือกได้หลายรายการ)</label><div class="choices" id="equipment"></div></div>
-<div><label>วันที่เริ่ม (dd/mm/yyyy)</label><input type="date" id="start" lang="th-TH" title="เลือกวันที่เริ่ม (แสดงผล dd/mm/yyyy)" required></div><div><label>วันที่สิ้นสุด (dd/mm/yyyy)</label><input type="date" id="end" lang="th-TH" title="เลือกวันที่สิ้นสุด (แสดงผล dd/mm/yyyy)" required></div>
-<div><label>เวลาเริ่ม</label><input type="time" id="timeStart" step="60" required></div><div><label>เวลาสิ้นสุด</label><input type="time" id="timeEnd" step="60" required></div>
+<div class="full permit-date-pair"><div><label>วันที่เริ่ม</label><input type="date" id="start" lang="th-TH" title="เลือกวันที่เริ่ม" required></div><div><label>วันที่สิ้นสุด</label><input type="date" id="end" lang="th-TH" title="เลือกวันที่สิ้นสุด" required></div></div>
+<div class="full permit-time-pair"><div><label>เวลาเริ่ม</label><input type="time" id="timeStart" step="60" required></div><div><label>เวลาสิ้นสุด</label><input type="time" id="timeEnd" step="60" required></div></div>
 <div><label>PIC – รหัส BPE เพื่อเข้าปฏิบัติงาน</label><input id="pic" placeholder="ระบุรหัส BPE" required></div>
 <div class="full"><label>หมายเหตุ</label><textarea id="note" rows="3" placeholder="ระบุรายละเอียดเพิ่มเติม"></textarea></div>
 </div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button type="button" class="secondary" id="cancel">ยกเลิก</button><button type="submit" class="green">บันทึกคำขอและเปิดรายการ Permit</button></div></form></div></div>
@@ -595,7 +625,7 @@ let months=uniq(permits.filter(p=>p.bl===savedBL).map(monthOf)).sort().reverse()
 let html='',last='';for(let p of list){let mo=monthOf(p);if(mo!==last){html+=`<h3 class="month" style="padding:10px;border-radius:7px">${esc(mo)}</h3>`;last=mo}html+=`<section class="permit-card ${isDup(p)?'duplicate':''}"><div class="permit-head"><div><b>${esc(p.wo)}</b><div class="muted">${esc(p.desc)}</div><label class="permit-edit-field"><small>BL / Location</small><select onchange="updatePermit('${p.id}','bl',this.value)"><option value="BL1" ${p.bl==='BL1'?'selected':''}>BL1</option><option value="BL2" ${p.bl==='BL2'?'selected':''}>BL2</option></select></label></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${isDup(p)?'<span class="dupflag">⚠ Work Order ขอซ้ำในเดือนเดียวกัน</span>':''}<button type="button" class="red" onclick="deletePermit('${p.id}')" aria-label="ลบรายการ Permit ${esc(p.wo)}">ลบรายการ</button></div></div>
 <div class="permit-band" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:start"><div class="permit-field"><small>WP Approval</small><input class="approval-input wp-approval-input" maxlength="13" autocomplete="off" value="${esc(p.approval||'')}" placeholder="กรอก WP Approval" ${String(p.approval||'').length>=13?'disabled':''} oninput="updatePermitCode('${p.id}','approval',this)"><small class="muted"></small></div><div class="permit-field"><small>Permit Req. No.</small><input class="approval-input" maxlength="12" autocomplete="off" value="${esc(p.req||'')}" placeholder="กรอก Permit Req. No." ${String(p.req||'').length>=12?'disabled':''} oninput="updatePermitCode('${p.id}','req',this)"></div><div class="permit-field"><small>สถานะงาน</small><b class="tag" style="background:${String(p.approval||'').length>=13?'#e5f5ec':String(p.req||'').length>=12?'#fff2d8':'#e9f1f7'};color:${String(p.approval||'').length>=13?'#16794a':String(p.req||'').length>=12?'#9a5b00':'#244b68'};font-weight:700">${String(p.approval||'').length>=13?'อนุมัติแล้ว':String(p.req||'').length>=12?'รออนุมัติ':'รอดำเนินการ'}</b></div></div>
 <div class="permit-band"><div class="permit-field"><small>งานพิเศษ</small><span class="permit-highlight">${esc(p.special.join(', '))||'—'}</span></div><div class="permit-field"><small>อุปกรณ์ที่ใช้</small><span class="permit-highlight">${esc(p.equipment.join(', '))||'—'}</span></div><div class="permit-field"><small>Status</small><select onchange="updatePermit('${p.id}','status',this.value)"><option value="รออนุมัติ" ${p.status==='รออนุมัติ'?'selected':''}>รออนุมัติ</option><option value="อนุมัติ" ${p.status==='อนุมัติ'?'selected':''}>อนุมัติ</option><option value="Cancel" ${p.status==='Cancel'?'selected':''}>Cancel</option></select></div></div>
-<div class="permit-band"><div class="permit-field"><small>วันที่เริ่ม</small><input type="date" value="${esc(p.start||'')}" onchange="updatePermit('${p.id}','start',this.value)"></div><div class="permit-field"><small>วันที่สิ้นสุด</small><input type="date" value="${esc(p.end||'')}" onchange="updatePermit('${p.id}','end',this.value)"></div><div class="permit-field"><small>รหัส BPE เพื่อเข้าปฏิบัติงาน (PIC)</small><input value="${esc(p.pic||'')}" placeholder="แก้ไขรหัส BPE" onchange="updatePermit('${p.id}','pic',this.value)" aria-label="แก้ไขรหัส BPE เพื่อเข้าปฏิบัติงาน"></div></div><div class="permit-band"><div class="permit-field"><small>เวลาเริ่ม</small><input type="time" value="${esc(p.timeStart||'')}" onchange="updatePermit('${p.id}','timeStart',this.value)"></div><div class="permit-field"><small>เวลาสิ้นสุด</small><input type="time" value="${esc(p.timeEnd||'')}" onchange="updatePermit('${p.id}','timeEnd',this.value)"></div></div><div class="permit-note"><b>หมายเหตุ:</b> <textarea rows="2" onchange="updatePermit('${p.id}','note',this.value)">${esc(p.note||'')}</textarea></div></section>`}
+<div class="permit-band permit-date-band"><div class="permit-field"><small>วันที่เริ่ม</small><input type="date" value="${esc(p.start||'')}" onchange="updatePermit('${p.id}','start',this.value)"></div><div class="permit-field"><small>วันที่สิ้นสุด</small><input type="date" value="${esc(p.end||'')}" onchange="updatePermit('${p.id}','end',this.value)"></div></div><div class="permit-band permit-pic-band"><div class="permit-field"><small>รหัส BPE เพื่อเข้าปฏิบัติงาน (PIC)</small><input value="${esc(p.pic||'')}" placeholder="แก้ไขรหัส BPE" onchange="updatePermit('${p.id}','pic',this.value)" aria-label="แก้ไขรหัส BPE เพื่อเข้าปฏิบัติงาน"></div></div><div class="permit-band permit-time-band"><div class="permit-field"><small>เวลาเริ่ม</small><input type="time" value="${esc(p.timeStart||'')}" onchange="updatePermit('${p.id}','timeStart',this.value)"></div><div class="permit-field"><small>เวลาสิ้นสุด</small><input type="time" value="${esc(p.timeEnd||'')}" onchange="updatePermit('${p.id}','timeEnd',this.value)"></div></div><div class="permit-note"><b>หมายเหตุ:</b> <textarea rows="2" onchange="updatePermit('${p.id}','note',this.value)">${esc(p.note||'')}</textarea></div></section>`}
 $('permits').innerHTML=html||'<div class="empty">ยังไม่มีรายการ Permit ที่บันทึก</div>'}
 function parseDMY(v){let m=String(v||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(!m)return null;let d=+m[1],mo=+m[2],y=+m[3],dt=new Date(y,mo-1,d);return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d?`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`:null}
 function toDMY(v){if(!v)return '';let m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:v}
