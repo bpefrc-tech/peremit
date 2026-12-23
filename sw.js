@@ -1,4 +1,4 @@
-const CACHE_NAME = 'work-permit-shell-v3';
+const CACHE_NAME = 'work-permit-shell-v4';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png', './assets/work-permit-bg.webp'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
