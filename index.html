@@ -678,6 +678,19 @@ img,svg,video{max-width:100%;height:auto}
   min-height:44px!important;height:44px!important;box-sizing:border-box!important;
   font:400 15px/1.4 Tahoma,Arial,sans-serif!important;
 }
+
+/* Status is database text only: remove the input-like background and border. */
+#permits .permit-card .permit-field .status-readonly{
+ display:block!important;width:100%!important;min-width:0!important;
+ min-height:44px!important;height:auto!important;box-sizing:border-box!important;
+ padding:9px 0!important;margin:0!important;
+ border:0!important;border-radius:0!important;
+ background:transparent!important;background-color:transparent!important;
+ box-shadow:none!important;color:#263746!important;
+ font:400 15px/1.4 Tahoma,Arial,sans-serif!important;
+ letter-spacing:normal!important;text-align:left!important;
+ cursor:default!important;pointer-events:none!important;
+}
 </style></head><body>
 <header><div><h1>ระบบ Work Order → Work Permit</h1><small>แยก BL1 / BL2 • บันทึกคำขอ • ติดตามรายการ Permit รายเดือน</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="installAppBtn" type="button" style="background:#f2b705;color:#142536;font-weight:700">ติดตั้งแอป</button><button id="savedNav" class="secondary">Work Permit กำลังดำเนินการขอ</button></div></header>
 <div id="cloudStatus" role="status" style="margin:10px auto;max-width:1600px;padding:8px 14px;border-radius:8px;background:#fff7d6;color:#684f00;font:14px Tahoma,sans-serif">กำลังเชื่อมต่อฐานข้อมูลกลาง...</div>
