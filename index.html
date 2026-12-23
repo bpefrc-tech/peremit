@@ -164,10 +164,11 @@ function closeModal(){$('modalbg').classList.add('hidden')}
 function showSaved(){ordersPage=false;$('ordersPage').classList.add('hidden');$('savedPage').classList.remove('hidden');renderPermits()}
 function showOrders(){ordersPage=true;$('savedPage').classList.add('hidden');$('ordersPage').classList.remove('hidden')}
 let wpPendingBL='BL1';
+function isFinishedWPWorkOrder(x){const st=String(x['Work Order Status']||x['System Status']||x['User Status']||x['Order Status']||'').trim().toUpperCase();return /(^|[^A-Z])FINISH(ED)?([^A-Z]|$)/.test(st);}
 function renderPendingWP(){
   const q=String($('wpPendingSearch')?.value||'').trim().toLowerCase();
   let rows=[];try{const raw=JSON.parse(localStorage.getItem('wpAppWorkOrderData')||'[]');rows=Array.isArray(raw)?raw:[];}catch(e){console.warn('WP APPR data invalid',e);}
-  const appr=rows.filter(x=>String(x.Status||'').trim().toUpperCase()==='APPR'&&(x.bl||classifyBL(x))===wpPendingBL&&String(x['Work Order']||'').toLowerCase().includes(q));
+  const appr=rows.filter(x=>String(x.Status||'').trim().toUpperCase()==='APPR'&&!isFinishedWPWorkOrder(x)&&(x.bl||classifyBL(x))===wpPendingBL&&String(x['Work Order']||'').toLowerCase().includes(q));
   $('wpAppApprCount').textContent=appr.length.toLocaleString()+' รายการ';
   $('wpAppApprList').innerHTML=appr.length?'<div style="overflow-x:auto"><table><thead><tr><th>Work Order</th><th>Description</th><th>Work Type</th><th>Status</th><th>ช่วงวันที่ปฏิบัติงาน</th><th>ช่วงเวลา</th><th>สถานะ Work Permit</th></tr></thead><tbody>'+appr.map(x=>{const ds=x['Target Start']||x['Start Date']||x['Basic Start Date']||'—',de=x['Target Finish']||x['End Date']||x['Basic Finish Date']||'—',ts=x['Target Start Time']||x['Start Time']||x['เวลาเริ่ม']||'',te=x['Target Finish Time']||x['Finish Time']||x['เวลา结束']||'';return '<tr><td><b>'+esc(x['Work Order']||'—')+'</b></td><td>'+esc(x.Description||'—')+'</td><td>'+esc(x['Work Type']||'—')+'</td><td><span class="tag" style="background:#fff2d8;color:#8a5700">'+esc(x.Status||'APPR')+'</span></td><td>'+esc(ds)+' ถึง '+esc(de)+'</td><td>'+esc(ts||'—')+' ถึง '+esc(te||'—')+'</td><td><span class="tag" style="background:#fff0e8;color:#9a4b19">WP ที่ไม่ได้ใช้เข้าปฏิบัติงานจริง</span></td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">ไม่พบรายการ WP APPR สำหรับ '+wpPendingBL+'</div>';
 }
@@ -274,13 +275,15 @@ $('importWpAppFile').addEventListener('change',async e=>{
     const normalized=rows.map(r=>{
       const wo=get(r,['Work Order','WO','Order','Order No','Order Number','Work Order No']);
       if(!String(wo??'').trim())return null;
-      const status=get(r,['Status','System Status','User Status','Order Status']);
+      const status=get(r,['Status']);
+      const woStatus=get(r,['Work Order Status','System Status','User Status','Order Status','Status Work Order','สถานะ Work Order']);
       const concession=get(r,['Concession','BL','BL / Location','Business Location']);
       const out={
         'Work Order':String(wo).trim(),
         Description:String(get(r,['Description','Order Description','Short Text','คำอธิบาย'])??'').trim(),
         'Work Type':String(get(r,['Work Type','WorkType','Order Type'])??'').trim(),
         Status:String(status??'').trim(),
+        'Work Order Status':String(woStatus??'').trim(),
         Location:String(get(r,['Location','Functional Location','Func. Location'])??'').trim(),
         'Working Area':String(get(r,['Working Area','Work Center','Main Work Center'])??'').trim(),
         'PIC No':String(get(r,['PIC No','Person Responsible'])??'').trim(),
@@ -293,7 +296,7 @@ $('importWpAppFile').addEventListener('change',async e=>{
       out.bl=classifyBL(out);return out;
     }).filter(Boolean);
     if(!normalized.length)throw new Error('พบหัวตารางแล้ว แต่ไม่พบเลข Work Order ใต้หัวตาราง');
-    const valid=normalized.filter(isVisibleWorkOrder);
+    const valid=normalized.filter(x=>isVisibleWorkOrder(x)&&!isFinishedWPWorkOrder(x));
     const rejected=normalized.length-valid.length;
     const noBL=valid.filter(x=>!x.bl).length;
     localStorage.setItem('wpAppWorkOrderData',JSON.stringify(valid));
