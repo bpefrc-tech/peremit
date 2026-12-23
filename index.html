@@ -176,7 +176,7 @@ $('permits').innerHTML=html||'<div class="empty">ยังไม่มีรา�
 function parseDMY(v){let m=String(v||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(!m)return null;let d=+m[1],mo=+m[2],y=+m[3],dt=new Date(y,mo-1,d);return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d?`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`:null}
 function toDMY(v){if(!v)return '';let m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:v}
 function refreshFilters(){let wt=$('wtype'),wv=wt.value;DATA=DATA.filter(isVisibleWorkOrder);wt.innerHTML='<option value="">ทั้งหมด</option>';uniq(DATA.map(x=>x['Work Type'])).forEach(x=>wt.insertAdjacentHTML('beforeend',`<option>${esc(x)}</option>`));wt.value=wv;$('nBL1').textContent='('+DATA.filter(x=>x.bl==='BL1').length+')';$('nBL2').textContent='('+DATA.filter(x=>x.bl==='BL2').length+')';$('unassigned').textContent='ไม่สามารถจัดกลุ่มจาก Concession ได้ '+DATA.filter(x=>!x.bl).length+' รายการ (ค่า Concession ไม่ใช่ BL1 หรือ BL2)';$('total').textContent=DATA.filter(x=>x.bl===activeBL).length;renderOrders()}
-function classifyBL(row){let v=String(row.Concession||row['Concession']||'').trim().toUpperCase();return v==='BL1'||v==='BL2'?v:''}
+function classifyBL(row){const vals=[row.Concession,row['Concession'],row['BL / Location'],row.BL,row.bl,row.Location,row['Working Area']].map(v=>String(v??'').trim().toUpperCase());for(const v of vals){if(v==='BL1'||v==='BL2')return v;const m=v.match(/(?:^|[^A-Z0-9])(BL[12])(?:$|[^A-Z0-9])/);if(m)return m[1];}return ''}
 $('importFile').addEventListener('change',async e=>{
   const file=e.target.files?.[0]; if(!file)return;
   try{
@@ -237,59 +237,60 @@ $('importFile').addEventListener('change',async e=>{
 });
 $('importWpAppFile').addEventListener('change',async e=>{
   const file=e.target.files?.[0]; if(!file)return;
+  const info=$('importWpAppInfo'); info.textContent='กำลังอ่านไฟล์...';
   try{
-    let rows=[];
-    const cleanHeader=v=>String(v??'').replace(/^\uFEFF/,'').replace(/\u00A0/g,' ').replace(/[\r\n\t]/g,' ').trim().replace(/\s+/g,' ').toLowerCase().replace(/[\s_-]/g,'');
-    const findHeaderIndex=(headers,names)=>headers.findIndex(h=>names.includes(cleanHeader(h)));
+    if(!window.XLSX)throw new Error('โหลดตัวอ่าน Excel ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บและลองใหม่');
+    let grids=[];
     if(file.name.toLowerCase().endsWith('.csv')){
       const txt=await file.text();
       const lines=txt.split(/\r?\n/).filter(line=>line.trim());
       if(!lines.length)throw new Error('ไฟล์ไม่มีข้อมูล');
       const sep=(lines[0].match(/\t/g)||[]).length>(lines[0].match(/,/g)||[]).length?'\t':',';
       const parseLine=line=>{let out=[],cur='',quoted=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(quoted&&line[i+1]==='"'){cur+='"';i++;}else quoted=!quoted;}else if(ch===sep&&!quoted){out.push(cur.trim());cur='';}else cur+=ch;}out.push(cur.trim());return out;};
-      const grid=lines.map(parseLine);
-      const hi=grid.findIndex(row=>findHeaderIndex(row,['workorder','wo'])>=0);
-      if(hi<0)throw new Error('ไม่พบหัวคอลัมน์ Work Order ในไฟล์ CSV');
-      const heads=grid[hi]; rows=grid.slice(hi+1).map(row=>Object.fromEntries(heads.map((h,i)=>[String(h??'').trim(),row[i]??''])));
+      grids.push({name:'CSV',grid:lines.map(parseLine)});
     }else{
-      if(!window.XLSX)throw new Error('ไม่สามารถโหลดตัวอ่าน Excel ได้ กรุณาเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่');
-      const buf=await file.arrayBuffer(),wb=XLSX.read(buf,{type:'array'});
-      let chosen=null;
-      for(const sheetName of wb.SheetNames){
-        const ws=wb.Sheets[sheetName]; const grid=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});
-        const hi=grid.findIndex(row=>findHeaderIndex(row,['workorder','wo'])>=0);
-        if(hi>=0){chosen={grid,hi,sheetName};break;}
-      }
-      if(!chosen)throw new Error('ไม่พบหัวคอลัมน์ Work Order ในทุกชีตของไฟล์ Excel (ต้องมีหัวตาราง Work Order)');
-      const heads=chosen.grid[chosen.hi];
-      rows=chosen.grid.slice(chosen.hi+1).map(row=>Object.fromEntries(heads.map((h,i)=>[String(h??'').trim(),row[i]??''])));
+      const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+      for(const name of wb.SheetNames)grids.push({name,grid:XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false})});
     }
-    const get=(x,names)=>{const wanted=names.map(cleanHeader);const k=Object.keys(x).find(key=>wanted.includes(cleanHeader(key)));return k===undefined?'':x[k];};
+    const clean=v=>String(v??'').replace(/^\uFEFF/,'').replace(/\u00A0/g,' ').replace(/[\r\n\t]/g,' ').trim().replace(/\s+/g,' ').toLowerCase().replace(/[\s_\-./]/g,'');
+    const aliases=['workorder','wo','orderno','ordernumber','workorderno','order'];
+    let chosen=null;
+    for(const sh of grids){
+      const hi=sh.grid.findIndex(row=>row.filter(v=>String(v??'').trim()).length>=2&&row.some(h=>aliases.includes(clean(h))));
+      if(hi>=0){chosen={...sh,hi};break;}
+    }
+    if(!chosen)throw new Error('หาแถวหัวตารางไม่พบ ต้องมีคอลัมน์ Work Order, WO หรือ Order');
+    const headers=chosen.grid[chosen.hi].map((h,i)=>String(h??'').trim()||('COL_'+i));
+    const rows=chosen.grid.slice(chosen.hi+1).map(row=>Object.fromEntries(headers.map((h,i)=>[h,row[i]??''])));
+    const get=(obj,names)=>{const wanted=names.map(clean);const key=Object.keys(obj).find(k=>wanted.includes(clean(k)));return key===undefined?'':obj[key];};
     const normalized=rows.map(r=>{
-      const wo=get(r,['Work Order','WO']);
-      if(wo===undefined||wo===null||String(wo).trim()==='')return null;
+      const wo=get(r,['Work Order','WO','Order','Order No','Order Number','Work Order No']);
+      if(!String(wo??'').trim())return null;
+      const status=get(r,['Status','System Status','User Status','Order Status']);
+      const concession=get(r,['Concession','BL','BL / Location','Business Location']);
       const out={
         'Work Order':String(wo).trim(),
-        Description:String(get(r,['Description','คำอธิบาย'])??''),
-        'Work Type':String(get(r,['Work Type','WorkType'])??''),
-        Status:String(get(r,['Status'])??''),
-        Location:String(get(r,['Location'])??''),
-        'Working Area':String(get(r,['Working Area'])??''),
-        'PIC No':String(get(r,['PIC No'])??''),
-        'Target Start':String(get(r,['Target Start'])??''),
-        'Target Finish':String(get(r,['Target Finish'])??''),
-        Concession:String(get(r,['Concession'])??'').trim().toUpperCase()
+        Description:String(get(r,['Description','Order Description','Short Text','คำอธิบาย'])??'').trim(),
+        'Work Type':String(get(r,['Work Type','WorkType','Order Type'])??'').trim(),
+        Status:String(status??'').trim(),
+        Location:String(get(r,['Location','Functional Location','Func. Location'])??'').trim(),
+        'Working Area':String(get(r,['Working Area','Work Center','Main Work Center'])??'').trim(),
+        'PIC No':String(get(r,['PIC No','Person Responsible'])??'').trim(),
+        'Target Start':String(get(r,['Target Start','Basic Start Date','Scheduled Start'])??'').trim(),
+        'Target Finish':String(get(r,['Target Finish','Basic Finish Date','Scheduled Finish'])??'').trim(),
+        Concession:String(concession??'').trim().toUpperCase()
       };
-      out.bl=classifyBL(out); return out;
+      out.bl=classifyBL(out);return out;
     }).filter(Boolean);
-    if(!normalized.length)throw new Error('พบหัวคอลัมน์ Work Order แล้ว แต่ไม่พบข้อมูลเลข Work Order ใต้หัวตาราง');
-    // Replace the previous imported Work Order dataset completely on each successful import.
-    // Saved Work Permit records (workPermitRecords) are intentionally preserved.
-    const wpAppRows=normalized.filter(isVisibleWorkOrder);
-    localStorage.setItem('wpAppWorkOrderData',JSON.stringify(wpAppRows));
-    $('importWpAppInfo').textContent=`บันทึกแยกชุดแล้ว • ${wpAppRows.length.toLocaleString()} รายการ`;
-    alert(`นำเข้าไฟล์ WP APP เรียบร้อยแล้ว ${wpAppRows.length.toLocaleString()} รายการ (ไม่รวม COMPLETE / FINISH)\nข้อมูลถูกเก็บแยกจาก Work Order หลัก และไม่เปลี่ยนแปลงรายการ Work Order หรือ Permit เดิม`);
-  }catch(err){alert('นำเข้าไฟล์ไม่สำเร็จ: '+err.message);}
+    if(!normalized.length)throw new Error('พบหัวตารางแล้ว แต่ไม่พบเลข Work Order ใต้หัวตาราง');
+    const valid=normalized.filter(isVisibleWorkOrder);
+    const rejected=normalized.length-valid.length;
+    const noBL=valid.filter(x=>!x.bl).length;
+    localStorage.setItem('wpAppWorkOrderData',JSON.stringify(valid));
+    info.textContent='นำเข้าแล้ว • '+valid.length.toLocaleString()+' รายการ';
+    if(typeof renderPermits==='function')renderPermits();
+    alert('นำเข้าไฟล์ WP APPR สำเร็จ\nชีต: '+chosen.name+'\nอ่านได้: '+normalized.length.toLocaleString()+' รายการ\nบันทึก: '+valid.length.toLocaleString()+' รายการ'+(rejected?'\nตัด COMPLETE / FINISH: '+rejected.toLocaleString()+' รายการ':'')+(noBL?'\nยังระบุ BL1/BL2 ไม่ได้: '+noBL.toLocaleString()+' รายการ':'')+'\nข้อมูลจะซิงก์เข้าฐานข้อมูลกลางเมื่อเชื่อมต่อสำเร็จ');
+  }catch(err){info.textContent='นำเข้าไม่สำเร็จ';alert('นำเข้าไฟล์ WP APPR ไม่สำเร็จ: '+(err?.message||err));console.error('WP APPR import error',err);}
   finally{e.target.value='';}
 });
 window.openPermitTimePicker=(id)=>{const el=document.getElementById(`permit-time-${id}`);if(!el)return;el.focus();try{if(typeof el.showPicker==='function')el.showPicker();}catch(err){/* Browser may require a direct user gesture; focused input remains editable. */}};
