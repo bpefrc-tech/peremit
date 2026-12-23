@@ -351,6 +351,28 @@ tr:hover td{background:#f7fbfa!important}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* FINAL VISIBLE PAGE BACKGROUND FIX — ensure background is visible around and behind app panels */
+html,body{min-height:100%;background:#eaf3f2!important}
+body{
+ background-color:#eaf3f2!important;
+ background-image:
+   radial-gradient(ellipse 520px 360px at 0% 0%,rgba(139,199,181,.42) 0%,rgba(139,199,181,0) 72%),
+   radial-gradient(ellipse 560px 420px at 100% 12%,rgba(164,203,222,.42) 0%,rgba(164,203,222,0) 72%),
+   radial-gradient(ellipse 520px 380px at 85% 95%,rgba(183,218,204,.38) 0%,rgba(183,218,204,0) 72%),
+   linear-gradient(145deg,#eaf3f2 0%,#f4f8f8 48%,#e8f1f3 100%)!important;
+ background-attachment:fixed!important;
+}
+body>.wrap,.wrap{background:transparent!important}
+.toolbar,.filters,.panel,.formbox,#savedPage,#workOrderPage,#wpPendingPanel{background-color:rgba(255,255,255,.96)!important}
+header{background:linear-gradient(115deg,#416f70 0%,#62998f 55%,#8bbca9 100%)!important}
+@media(max-width:700px){
+ body{background-attachment:scroll!important;background-image:
+ radial-gradient(ellipse 360px 250px at 0% 0%,rgba(139,199,181,.34),transparent 72%),
+ radial-gradient(ellipse 380px 280px at 100% 15%,rgba(164,203,222,.34),transparent 72%),
+ linear-gradient(160deg,#eaf3f2 0%,#f5f9f8 55%,#e9f1f2 100%)!important}
+}
+
 </style></head><body>
 <header><div><h1>ระบบ Work Order → Work Permit</h1><small>แยก BL1 / BL2 • บันทึกคำขอ • ติดตามรายการ Permit รายเดือน</small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="installAppBtn" type="button" style="background:#f2b705;color:#142536;font-weight:700">ติดตั้งแอป</button><button id="savedNav" class="secondary">Work Permit กำลังดำเนินการขอ</button></div></header>
 <div id="cloudStatus" role="status" style="margin:10px auto;max-width:1600px;padding:8px 14px;border-radius:8px;background:#fff7d6;color:#684f00;font:14px Tahoma,sans-serif">กำลังเชื่อมต่อฐานข้อมูลกลาง...</div>
