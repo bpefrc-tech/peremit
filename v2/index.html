@@ -21,7 +21,7 @@ button{border:0;border-radius:7px;padding:9px 12px;cursor:pointer;background:#17
 .create{white-space:nowrap}.empty{text-align:center;color:#718596;padding:28px}
 .formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px}.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#526a7d}.field.full{grid-column:1/-1}.field input,.field select,.field textarea{width:100%}.checks{display:flex;gap:12px;flex-wrap:wrap;padding:3px 0}.checks label{display:flex;align-items:center;gap:5px}.checks input{min-width:auto}
 dialog{border:0;border-radius:13px;width:min(760px,96vw);padding:0;box-shadow:0 20px 60px #0004}dialog::backdrop{background:#0b2339a8}.modal-head{padding:16px 18px;background:#123b5d;color:white}.modal-head h2{color:white}.modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid #e6edf2}
-.row-actions{display:flex;gap:6px;flex-wrap:wrap}.row-actions input,.row-actions select{padding:6px;font-size:12px}.permit-row.duplicate{background:#fff4c2}.permit-row td{min-width:85px}.approval{width:145px}.badge{display:inline-block;padding:4px 7px;border-radius:20px;background:#edf2f6;font-size:11px;white-space:nowrap}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}.row-actions input,.row-actions select{padding:6px;font-size:12px}.permit-row.duplicate{background:#ffe0e0!important;box-shadow:inset 4px 0 0 #d32f2f}.permit-row td{min-width:85px}.approval{width:145px}.badge{display:inline-block;padding:4px 7px;border-radius:20px;background:#edf2f6;font-size:11px;white-space:nowrap}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.table-wrap{max-height:none}.wrap{padding:10px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}header{padding:14px}.permit-row td{min-width:110px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -123,7 +123,7 @@ dialog{border:0;border-radius:13px;width:min(760px,96vw);padding:0;box-shadow:0 
     const {error}=await client.from('wp_permits').insert({id:p.id,data:p,updated_at:new Date().toISOString()});
     if(error){alert('บันทึกไม่สำเร็จ: '+error.message);return;}
     permits.unshift(p); $('permitDialog').close(); $('permitForm').reset(); renderPermits();
-    if(duplicate(p)) alert('บันทึกแล้ว: พบ Work Order ซ้ำในเดือนเดียวกัน ระบบไฮไลต์สีเหลือง');
+    if(duplicate(p)) alert('บันทึกแล้ว: พบ Work Order ซ้ำในเดือนเดียวกัน ระบบไฮไลต์สีแดง');
   };
   async function savePermit(id) {
     const p=permits.find(x=>String(x.id)===String(id)); if(!p)return;
