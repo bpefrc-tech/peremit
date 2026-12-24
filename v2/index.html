@@ -38,7 +38,7 @@ dialog{border:0;border-radius:13px;width:min(760px,96vw);padding:0;box-shadow:0 
 <section class="panel">
 <div class="panel-head"><h2>Permit ที่บันทึกแล้ว</h2><span class="muted" id="permitCount">0 รายการ</span></div>
 <div class="tools"><input id="permitSearch" placeholder="ค้นหา WO / Approval / SAP / Description"><select id="statusFilter"><option value="">ทุกสถานะ</option><option>รออนุมัติ</option><option>อนุมัติ</option><option>Cancel</option></select></div>
-<div class="table-wrap"><table><thead><tr><th>Work Order</th><th>Description</th><th>WP Approval</th><th>BL / Location</th><th>เวลาเริ่ม</th><th>เวลาสิ้นสุด</th><th>วันที่สิ้นสุด</th><th>SAP</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="permitsBody"><tr><td colspan="10" class="empty">กำลังโหลดข้อมูล...</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Work Order</th><th>Description</th><th>WP Approval</th><th>BL / Location</th><th>เวลาเริ่ม</th><th>เวลาสิ้นสุด</th><th>วันที่สิ้นสุด</th><th>SAP</th><th>Permit Req. No.</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="permitsBody"><tr><td colspan="11" class="empty">กำลังโหลดข้อมูล...</td></tr></tbody></table></div>
 </section>
 </div>
 </main>
@@ -53,6 +53,7 @@ dialog{border:0;border-radius:13px;width:min(760px,96vw);padding:0;box-shadow:0 
 <label class="field">เวลาเริ่มงาน<input id="timeStart" type="time" required></label>
 <label class="field">เวลาสิ้นสุด<input id="timeEnd" type="time" required></label>
 <label class="field">SAP<input id="sap" maxlength="40" placeholder="เลข SAP"></label>
+<label class="field">Permit Req. No.<input id="req" maxlength="12" placeholder="เลข Permit Req. No."></label>
 <label class="field">ผู้รับผิดชอบ<input id="pic" placeholder="PIC"></label>
 <div class="field full"><span>ลักษณะงาน</span><div class="checks" id="specials"><label><input type="checkbox" value="HI">HI</label><label><input type="checkbox" value="CE">CE</label><label><input type="checkbox" value="HT">HT</label><label><input type="checkbox" value="CF">CF</label><label><input type="checkbox" value="DE">DE</label></div></div>
 <div class="field full"><span>อุปกรณ์ที่ใช้</span><div class="checks" id="equipment"><label><input type="checkbox" value="บันได">บันได</label><label><input type="checkbox" value="รถกระเช้า">รถกระเช้า</label><label><input type="checkbox" value="PL">PL</label><label><input type="checkbox" value="รถ Lift">รถ Lift</label></div></div>
@@ -101,9 +102,9 @@ dialog{border:0;border-radius:13px;width:min(760px,96vw);padding:0;box-shadow:0 
   }
   function renderPermits() {
     const q=$('permitSearch').value.trim().toLowerCase(), status=$('statusFilter').value;
-    const rows=permits.filter(p=>(!status||statusOf(p)===status)&&(!q||[get(p,'wo'),get(p,'desc'),get(p,'approval'),get(p,'req'),get(p,'sap')].join(' ').toLowerCase().includes(q)));
+    const rows=permits.filter(p=>(!status||statusOf(p)===status)&&(!q||[get(p,'wo'),get(p,'desc'),get(p,'approval'),get(p,'sap'),get(p,'req')].join(' ').toLowerCase().includes(q)));
     $('permitCount').textContent=rows.length+' รายการ';
-    $('permitsBody').innerHTML=rows.length?rows.map(p=>'<tr class="permit-row '+(duplicate(p)?'duplicate':'')+'"><td>'+esc(get(p,'wo'))+'</td><td>'+esc(get(p,'desc'))+'</td><td><input class="approval" maxlength="13" data-field="approval" data-id="'+esc(p.id)+'" value="'+esc(get(p,'approval'))+'" '+(String(get(p,'approval')).length===13?'disabled':'')+' placeholder="ครบ 13 ตัว"></td><td><select data-field="bl" data-id="'+esc(p.id)+'"><option '+(get(p,'bl')==='BL1'?'selected':'')+'>BL1</option><option '+(get(p,'bl')==='BL2'?'selected':'')+'>BL2</option></select></td><td>'+esc(get(p,'timeStart'))+'</td><td>'+esc(get(p,'timeEnd'))+'</td><td>'+esc(get(p,'end'))+'</td><td><input data-field="req" data-id="'+esc(p.id)+'" value="'+esc(get(p,'req'))+'" maxlength="40" placeholder="SAP"></td><td><select data-field="status" data-id="'+esc(p.id)+'">'+['รออนุมัติ','อนุมัติ','Cancel'].map(s=>'<option '+(statusOf(p)===s?'selected':'')+'>'+s+'</option>').join('')+'</select></td><td><div class="row-actions"><button class="secondary" data-save="'+esc(p.id)+'">บันทึก</button><button class="danger" data-delete="'+esc(p.id)+'">ลบ</button></div></td></tr>').join():'<tr><td colspan="10" class="empty">ยังไม่มี Permit ที่บันทึก</td></tr>';
+    $('permitsBody').innerHTML=rows.length?rows.map(p=>'<tr class="permit-row '+(duplicate(p)?'duplicate':'')+'"><td>'+esc(get(p,'wo'))+'</td><td>'+esc(get(p,'desc'))+'</td><td><input class="approval" maxlength="13" data-field="approval" data-id="'+esc(p.id)+'" value="'+esc(get(p,'approval'))+'" '+(String(get(p,'approval')).length===13?'disabled':'')+' placeholder="ครบ 13 ตัว"></td><td><select data-field="bl" data-id="'+esc(p.id)+'"><option '+(get(p,'bl')==='BL1'?'selected':'')+'>BL1</option><option '+(get(p,'bl')==='BL2'?'selected':'')+'>BL2</option></select></td><td>'+esc(get(p,'timeStart'))+'</td><td>'+esc(get(p,'timeEnd'))+'</td><td>'+esc(get(p,'end'))+'</td><td><input data-field="sap" data-id="'+esc(p.id)+'" value="'+esc(get(p,'sap'))+'" maxlength="40" placeholder="SAP"></td><td><input data-field="req" data-id="'+esc(p.id)+'" value="'+esc(get(p,'req'))+'" maxlength="12" '+(String(get(p,'req')).length>=12?'disabled':'')+' placeholder="Permit Req. No."></td><td><select data-field="status" data-id="'+esc(p.id)+'">'+['รออนุมัติ','อนุมัติ','Cancel'].map(s=>'<option '+(statusOf(p)===s?'selected':'')+'>'+s+'</option>').join('')+'</select></td><td><div class="row-actions"><button class="secondary" data-save="'+esc(p.id)+'">บันทึก</button><button class="danger" data-delete="'+esc(p.id)+'">ลบ</button></div></td></tr>').join():'<tr><td colspan="11" class="empty">ยังไม่มี Permit ที่บันทึก</td></tr>';
     $('permitsBody').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>savePermit(b.dataset.save));
     $('permitsBody').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deletePermit(b.dataset.delete));
     $('permitsBody').querySelectorAll('[data-field="approval"]').forEach(i=>i.addEventListener('input',()=>{i.value=i.value.slice(0,13)}));
@@ -119,7 +120,7 @@ dialog{border:0;border-radius:13px;width:min(760px,96vw);padding:0;box-shadow:0 
     e.preventDefault(); if(!selected)return;
     const start=$('startDate').value,end=$('endDate').value,ts=$('timeStart').value,te=$('timeEnd').value;
     if(end<start||(end===start&&te<=ts)){alert('ตรวจสอบวันที่และเวลา: วันสิ้นสุดต้องไม่ก่อนวันเริ่ม และถ้าเป็นวันเดียวกัน เวลาสิ้นสุดต้องหลังเวลาเริ่ม');return;}
-    const p={id:crypto.randomUUID(),wo:orderNo(selected),desc:desc(selected),type:$('workType').value,status:'รออนุมัติ',bl:$('bl').value,start,end,timeStart:ts,timeEnd:te,req:$('sap').value.trim(),pic:$('pic').value.trim(),note:$('note').value.trim(),special:[...$('specials').querySelectorAll('input:checked')].map(x=>x.value),equipment:[...$('equipment').querySelectorAll('input:checked')].map(x=>x.value),approval:''};
+    const p={id:crypto.randomUUID(),wo:orderNo(selected),desc:desc(selected),type:$('workType').value,status:'รออนุมัติ',bl:$('bl').value,start,end,timeStart:ts,timeEnd:te,sap:$('sap').value.trim(),req:$('req').value.trim(),pic:$('pic').value.trim(),note:$('note').value.trim(),special:[...$('specials').querySelectorAll('input:checked')].map(x=>x.value),equipment:[...$('equipment').querySelectorAll('input:checked')].map(x=>x.value),approval:''};
     const {error}=await client.from('wp_permits').insert({id:p.id,data:p,updated_at:new Date().toISOString()});
     if(error){alert('บันทึกไม่สำเร็จ: '+error.message);return;}
     permits.unshift(p); $('permitDialog').close(); $('permitForm').reset(); renderPermits();
@@ -127,10 +128,12 @@ dialog{border:0;border-radius:13px;width:min(760px,96vw);padding:0;box-shadow:0 
   };
   async function savePermit(id) {
     const p=permits.find(x=>String(x.id)===String(id)); if(!p)return;
+    const next={...p};
     const fields=[...$('permitsBody').querySelectorAll('[data-id="'+CSS.escape(id)+'"]')];
-    for(const el of fields){const k=el.dataset.field;if(k==='approval'){if(String(p.approval||'').length===13)continue;p.approval=el.value.slice(0,13);}else if(k==='bl'){if(!['BL1','BL2'].includes(el.value))return;p.bl=el.value;}else if(k==='req')p.req=el.value.slice(0,40);else if(k==='status')p.status=el.value;}
-    const {error}=await client.from('wp_permits').update({data:p,updated_at:new Date().toISOString()}).eq('id',id);
+    for(const el of fields){const k=el.dataset.field;if(k==='approval'){if(String(next.approval||'').length===13)continue;next.approval=el.value.slice(0,13);}else if(k==='bl'){if(!['BL1','BL2'].includes(el.value))return;next.bl=el.value;}else if(k==='sap')next.sap=el.value.slice(0,40);else if(k==='req'){if(String(next.req||'').length>=12)continue;next.req=el.value.slice(0,12);}else if(k==='status')next.status=el.value;}
+    const {error}=await client.from('wp_permits') .update({data:next,updated_at:new Date().toISOString()}).eq('id',id);
     if(error){alert('แก้ไขไม่สำเร็จ: '+error.message);return;}
+    Object.assign(p,next);
     renderPermits(); setStatus('บันทึก Permit แล้ว',true);
   }
   async function deletePermit(id) {
