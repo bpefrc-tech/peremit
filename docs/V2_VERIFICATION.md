@@ -16,7 +16,9 @@
 - Updated date/time validation so overnight work is allowed when the end date is later than the start date.
 - SAP has a separate JSON field with a 40-character limit; legacy `req` is preserved as Permit Req. No. with its 12-character legacy limit.
 
-- Corrected a data-mapping defect discovered during review: v2 previously mapped SAP into legacy `req` (Permit Req. No.). The fields are now separate, and edits are staged in a copy so a failed database update does not mutate the displayed local record.\n\n## Not yet verified
+- Corrected a data-mapping defect discovered during review: v2 previously mapped SAP into legacy `req` (Permit Req. No.). The fields are now separate, and edits are staged in a copy so a failed database update does not mutate the displayed local record.
+
+## Not yet verified
 - Live browser end-to-end create/edit/delete using the deployed v2 page.
 - Two separate browser sessions receiving realtime updates.
 - Actual PWA installation on Windows, Android, and iOS.
