@@ -34,8 +34,8 @@
 ## Architecture direction
 - Keep the current static PWA as the production fallback until v2 passes acceptance tests.
 - Build the new app as modular, responsive frontend assets with an installable manifest and service worker.
-- Use Supabase Auth for user sessions and Postgres as the single shared data store.
-- Use a publishable key in the client only; enforce access with RLS policies.
+- Use the existing Supabase project and its legacy JSONB tables as the single shared data store.
+- Use only the publishable key in the browser. Preserve the user's public/no-login access decision and clearly disclose its write/delete risk.
 - Keep database migrations versioned in the repository.
 - Keep import and normalization logic separate from the UI so Excel data can be loaded later without changing the core workflow.
 
