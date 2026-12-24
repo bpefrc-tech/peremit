@@ -26,10 +26,10 @@ The JSONB records use the following field names:
 Note: an exploratory JSON-key aggregation expands each record into multiple key rows; its reported aggregate count is not the base table row count. The verified base table counts above are authoritative.
 
 ## Safety / release gates
-- No data was inserted, updated, deleted, or migrated as part of this verification.
+- No persistent rows or schema were changed. A temporary anonymous CRUD smoke test ran inside a transaction and was rolled back.
 - Do not point the rebuilt app at the other Supabase project.
 - Do not seed production tables from browser localStorage.
 - Preserve the legacy JSONB data shape during the first integration; add typed columns only through reviewed, reversible migrations.
-- Before broad access, replace anonymous unrestricted write policies with authenticated role-based RLS. Current policies grant `anon` and `authenticated` ALL operations with unconditional predicates on the legacy tables. This is a security blocker for public rollout.
+- Public link-based CRUD is explicitly approved by the user. Current policies grant `anon` and `authenticated` ALL operations with unconditional predicates on the legacy tables. This permits anyone with the URL to modify or delete shared records; this risk is accepted by the user. Do not silently add mandatory login or change these policies.
 - Never put a Supabase service-role key in browser code.
 - Keep all changes on `rebuild/work-permit-v2` until validation and explicit release approval.
