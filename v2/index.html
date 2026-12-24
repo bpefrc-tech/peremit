@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123b5d">
 <title>Work Permit • ระบบใหม่</title>
+<link rel="manifest" href="./manifest.webmanifest">
 <style>
 :root{font-family:Tahoma,"Noto Sans Thai",Arial,sans-serif;color:#183247;background:#f3f6f9;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0}header{background:#123b5d;color:white;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -138,5 +139,10 @@ dialog{border:0;border-radius:13px;width:min(760px,96vw);padding:0;box-shadow:0 
   client.channel('wp-v2-public-sync').on('postgres_changes',{event:'*',schema:'public',table:'wp_work_orders'},load).on('postgres_changes',{event:'*',schema:'public',table:'wp_permits'},load).subscribe();
   load().catch(e=>{setStatus('เชื่อมต่อไม่สำเร็จ: '+e.message);console.error(e);});
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')) {
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('PWA service worker:',err)));
+}
 </script>
 </body></html>
