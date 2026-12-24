@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b5d">
+<title>Work Permit • ระบบใหม่</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+:root{font-family:Tahoma,"Noto Sans Thai",Arial,sans-serif;color:#183247;background:#f3f6f9;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}header{background:#123b5d;color:white;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}header p{margin:5px 0 0;color:#d9e8f2;font-size:13px}.wrap{max-width:1600px;margin:auto;padding:18px}
+.status{font-size:13px;padding:8px 12px;border-radius:8px;background:#fff3cd;color:#795600}
+.layout{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(560px,1.5fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid #dbe4ec;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px #17324d0a}
+.panel-head{padding:15px 16px;border-bottom:1px solid #e5ebf0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h2{font-size:17px;margin:0}.muted{color:#63798b;font-size:12px}.tools{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px}
+input,select,textarea,button{font:inherit}input,select,textarea{border:1px solid #cbd7e1;border-radius:7px;padding:9px;background:white;color:#183247;min-width:0}
+.tools input{flex:1;min-width:130px}.table-wrap{overflow:auto;max-height:72vh}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:10px 11px;border-bottom:1px solid #e8edf2;text-align:left;vertical-align:middle}th{background:#f6f9fb;color:#526a7d;position:sticky;top:0;z-index:1;white-space:nowrap}
+button{border:0;border-radius:7px;padding:9px 12px;cursor:pointer;background:#1769aa;color:#fff;font-weight:600}button.secondary{background:#eaf1f6;color:#24465f}button.danger{background:#b42318}button:disabled{opacity:.55;cursor:not-allowed}
+.create{white-space:nowrap}.empty{text-align:center;color:#718596;padding:28px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px}.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#526a7d}.field.full{grid-column:1/-1}.field input,.field select,.field textarea{width:100%}.checks{display:flex;gap:12px;flex-wrap:wrap;padding:3px 0}.checks label{display:flex;align-items:center;gap:5px}.checks input{min-width:auto}
+dialog{border:0;border-radius:13px;width:min(760px,96vw);padding:0;box-shadow:0 20px 60px #0004}dialog::backdrop{background:#0b2339a8}.modal-head{padding:16px 18px;background:#123b5d;color:white}.modal-head h2{color:white}.modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid #e6edf2}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}.row-actions input,.row-actions select{padding:6px;font-size:12px}.permit-row.duplicate{background:#ffe0e0!important;box-shadow:inset 4px 0 0 #d32f2f}.permit-row td{min-width:85px}.approval{width:145px}.badge{display:inline-block;padding:4px 7px;border-radius:20px;background:#edf2f6;font-size:11px;white-space:nowrap}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.table-wrap{max-height:none}.wrap{padding:10px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}header{padding:14px}.permit-row td{min-width:110px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><div><h1>Work Permit • ระบบใหม่</h1><p>ระบบกลางสำหรับ Work Order และ Permit</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="installApp" class="secondary" type="button" style="display:none">ติดตั้งแอป</button><div id="connection" class="status">กำลังเชื่อมต่อฐานข้อมูล...</div></div></header>
+<main class="wrap">
+<div class="layout">
+<section class="panel">
+<div class="panel-head"><h2>รายการ Work Order</h2><span class="muted" id="orderCount">0 รายการ</span></div>
+<div class="tools"><input id="orderSearch" placeholder="ค้นหา Work Order หรือ Description"><select id="typeFilter"><option value="">ทุกประเภท</option><option>CM</option><option>MS</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>สร้าง Permit</th><th>Work Order</th><th>Description</th></tr></thead><tbody id="ordersBody"><tr><td colspan="3" class="empty">กำลังโหลดข้อมูล...</td></tr></tbody></table></div>
+</section>
+<section class="panel">
+<div class="panel-head"><h2>Permit ที่บันทึกแล้ว</h2><span class="muted" id="permitCount">0 รายการ</span></div>
+<div class="tools"><input id="permitSearch" placeholder="ค้นหา WO / Approval / SAP / Description"><select id="statusFilter"><option value="">ทุกสถานะ</option><option>รออนุมัติ</option><option>อนุมัติ</option><option>Cancel</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>Work Order</th><th>Description</th><th>WP Approval</th><th>BL / Location</th><th>เวลาเริ่ม</th><th>เวลาสิ้นสุด</th><th>วันที่สิ้นสุด</th><th>SAP</th><th>Permit Req. No.</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="permitsBody"><tr><td colspan="11" class="empty">กำลังโหลดข้อมูล...</td></tr></tbody></table></div>
+</section>
+</div>
+</main>
+<dialog id="permitDialog">
+<form id="permitForm">
+<div class="modal-head"><h2>สร้าง Work Permit</h2><div id="selectedOrder" class="muted" style="color:#d9e8f2"></div></div>
+<div class="formgrid">
+<label class="field">ประเภทงาน<select id="workType"><option>CM</option><option>MS</option></select></label>
+<label class="field">BL / Location<select id="bl" required><option value="BL1">BL1</option><option value="BL2">BL2</option></select></label>
+<label class="field">วันที่เริ่ม<input id="startDate" type="date" required></label>
+<label class="field">วันที่สิ้นสุด<input id="endDate" type="date" required></label>
+<label class="field">เวลาเริ่มงาน<input id="timeStart" type="time" required></label>
+<label class="field">เวลาสิ้นสุด<input id="timeEnd" type="time" required></label>
+<label class="field">SAP<input id="sap" maxlength="40" placeholder="เลข SAP"></label>
+<label class="field">Permit Req. No.<input id="req" maxlength="12" placeholder="เลข Permit Req. No."></label>
+<label class="field">ผู้รับผิดชอบ<input id="pic" placeholder="PIC"></label>
+<div class="field full"><span>ลักษณะงาน</span><div class="checks" id="specials"><label><input type="checkbox" value="HI">HI</label><label><input type="checkbox" value="CE">CE</label><label><input type="checkbox" value="HT">HT</label><label><input type="checkbox" value="CF">CF</label><label><input type="checkbox" value="DE">DE</label></div></div>
+<div class="field full"><span>อุปกรณ์ที่ใช้</span><div class="checks" id="equipment"><label><input type="checkbox" value="บันได">บันได</label><label><input type="checkbox" value="รถกระเช้า">รถกระเช้า</label><label><input type="checkbox" value="PL">PL</label><label><input type="checkbox" value="รถ Lift">รถ Lift</label></div></div>
+<label class="field full">หมายเหตุ<textarea id="note" rows="2"></textarea></label>
+</div>
+<div class="modal-actions"><button type="button" class="secondary" id="cancelDialog">ยกเลิก</button><button type="submit">บันทึก Permit</button></div>
+</form>
+</dialog>
+<script>
+(() => {
+  const URL = 'https://sztagqafqplarggxhvny.supabase.co';
+  const KEY = 'sb_publishable_52lRxkVugE1MWbhteXCG4A_vt7k7TUb';
+  const client = window.supabase.createClient(URL, KEY);
+  const $ = id => document.getElementById(id);
+  let orders = [], permits = [], selected = null;
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const setStatus = (s,ok=false) => { $('connection').textContent=s; $('connection').style.background=ok?'#dff4e5':'#fff3cd'; $('connection').style.color=ok?'#176b35':'#795600'; };
+  const orderNo = o => o['Work Order'] || o.work_order || o.id || '';
+  const desc = o => o.Description || o.description || '';
+  const get = (p,...keys) => { for(const k of keys) if(p[k] != null) return p[k]; return ''; };
+  const statusOf = p => {
+    const raw=String(get(p,'status','Status')||'').toUpperCase();
+    if(['APPROVED','APPR','อนุมัติ'].includes(raw)) return 'อนุมัติ';
+    if(['CANCEL','CANCELLED','CANCELED'].includes(raw)) return 'Cancel';
+    return 'รออนุมัติ';
+  };
+  const duplicate = p => permits.some(x => x.id !== p.id && String(get(x,'wo','Work Order'))===String(get(p,'wo','Work Order')) && String(get(x,'start')).slice(0,7)===String(get(p,'start')).slice(0,7));
+  async function load() {
+    setStatus('กำลังโหลดข้อมูลจากฐานข้อมูลหลัก...');
+    const [o,p] = await Promise.all([
+      client.from('wp_work_orders_active').select('id,data').order('id'),
+      client.from('wp_permits').select('id,data').order('updated_at',{ascending:false})
+    ]);
+    if(o.error) throw o.error; if(p.error) throw p.error;
+    orders = (o.data||[]).map(x=>({...x.data,_rowId:x.id}));
+    permits = (p.data||[]).map(x=>({...x.data,id:x.id}));
+    renderOrders(); renderPermits();
+    setStatus('เชื่อมต่อแล้ว • '+orders.length+' Work Order • '+permits.length+' Permit',true);
+  }
+  function renderOrders() {
+    const q=$('orderSearch').value.trim().toLowerCase(), type=$('typeFilter').value;
+    const rows=orders.filter(o=>(!type||String(o['Work Type']||o.work_type||'').toUpperCase()===type)&&(!q||(orderNo(o)+' '+desc(o)).toLowerCase().includes(q)));
+    $('orderCount').textContent=rows.length+' รายการ';
+    $('ordersBody').innerHTML=rows.length?rows.map(o=>'<tr><td><button class="create" data-create="'+esc(orderNo(o))+'">สร้าง Permit</button></td><td>'+esc(orderNo(o))+'</td><td>'+esc(desc(o))+'</td></tr>').join():'<tr><td colspan="3" class="empty">ไม่พบ Work Order</td></tr>';
+    $('ordersBody').querySelectorAll('[data-create]').forEach(b=>b.onclick=()=>openPermit(orders.find(o=>String(orderNo(o))===b.dataset.create)));
+  }
+  function renderPermits() {
+    const q=$('permitSearch').value.trim().toLowerCase(), status=$('statusFilter').value;
+    const rows=permits.filter(p=>(!status||statusOf(p)===status)&&(!q||[get(p,'wo'),get(p,'desc'),get(p,'approval'),get(p,'sap'),get(p,'req')].join(' ').toLowerCase().includes(q)));
+    $('permitCount').textContent=rows.length+' รายการ';
+    $('permitsBody').innerHTML=rows.length?rows.map(p=>'<tr class="permit-row '+(duplicate(p)?'duplicate':'')+'"><td>'+esc(get(p,'wo'))+'</td><td>'+esc(get(p,'desc'))+'</td><td><input class="approval" maxlength="13" data-field="approval" data-id="'+esc(p.id)+'" value="'+esc(get(p,'approval'))+'" '+(String(get(p,'approval')).length===13?'disabled':'')+' placeholder="ครบ 13 ตัว"></td><td><select data-field="bl" data-id="'+esc(p.id)+'"><option '+(get(p,'bl')==='BL1'?'selected':'')+'>BL1</option><option '+(get(p,'bl')==='BL2'?'selected':'')+'>BL2</option></select></td><td>'+esc(get(p,'timeStart'))+'</td><td>'+esc(get(p,'timeEnd'))+'</td><td>'+esc(get(p,'end'))+'</td><td><input data-field="sap" data-id="'+esc(p.id)+'" value="'+esc(get(p,'sap'))+'" maxlength="40" placeholder="SAP"></td><td><input data-field="req" data-id="'+esc(p.id)+'" value="'+esc(get(p,'req'))+'" maxlength="12" '+(String(get(p,'req')).length>=12?'disabled':'')+' placeholder="Permit Req. No."></td><td><select data-field="status" data-id="'+esc(p.id)+'">'+['รออนุมัติ','อนุมัติ','Cancel'].map(s=>'<option '+(statusOf(p)===s?'selected':'')+'>'+s+'</option>').join('')+'</select></td><td><div class="row-actions"><button class="secondary" data-save="'+esc(p.id)+'">บันทึก</button><button class="danger" data-delete="'+esc(p.id)+'">ลบ</button></div></td></tr>').join():'<tr><td colspan="11" class="empty">ยังไม่มี Permit ที่บันทึก</td></tr>';
+    $('permitsBody').querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>savePermit(b.dataset.save));
+    $('permitsBody').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deletePermit(b.dataset.delete));
+    $('permitsBody').querySelectorAll('[data-field="approval"]').forEach(i=>i.addEventListener('input',()=>{i.value=i.value.slice(0,13)}));
+  }
+  function openPermit(o) {
+    if(!o)return; selected=o;
+    $('selectedOrder').textContent=orderNo(o)+' • '+desc(o);
+    $('workType').value=(o['Work Type']==='MS'?'MS':'CM');
+    $('permitDialog').showModal();
+  }
+  $('cancelDialog').onclick=()=>$('permitDialog').close();
+  $('permitForm').onsubmit=async e=>{
+    e.preventDefault(); if(!selected)return;
+    const start=$('startDate').value,end=$('endDate').value,ts=$('timeStart').value,te=$('timeEnd').value;
+    if(end<start||(end===start&&te<=ts)){alert('ตรวจสอบวันที่และเวลา: วันสิ้นสุดต้องไม่ก่อนวันเริ่ม และถ้าเป็นวันเดียวกัน เวลาสิ้นสุดต้องหลังเวลาเริ่ม');return;}
+    const p={id:crypto.randomUUID(),wo:orderNo(selected),desc:desc(selected),type:$('workType').value,status:'รออนุมัติ',bl:$('bl').value,start,end,timeStart:ts,timeEnd:te,sap:$('sap').value.trim(),req:$('req').value.trim(),pic:$('pic').value.trim(),note:$('note').value.trim(),special:[...$('specials').querySelectorAll('input:checked')].map(x=>x.value),equipment:[...$('equipment').querySelectorAll('input:checked')].map(x=>x.value),approval:''};
+    const {error}=await client.from('wp_permits').insert({id:p.id,data:p,updated_at:new Date().toISOString()});
+    if(error){alert('บันทึกไม่สำเร็จ: '+error.message);return;}
+    permits.unshift(p); $('permitDialog').close(); $('permitForm').reset(); renderPermits();
+    if(duplicate(p)) alert('บันทึกแล้ว: พบ Work Order ซ้ำในเดือนเดียวกัน ระบบไฮไลต์สีแดง');
+  };
+  async function savePermit(id) {
+    const p=permits.find(x=>String(x.id)===String(id)); if(!p)return;
+    const next={...p};
+    const fields=[...$('permitsBody').querySelectorAll('[data-id="'+CSS.escape(id)+'"]')];
+    for(const el of fields){const k=el.dataset.field;if(k==='approval'){if(String(next.approval||'').length===13)continue;next.approval=el.value.slice(0,13);}else if(k==='bl'){if(!['BL1','BL2'].includes(el.value))return;next.bl=el.value;}else if(k==='sap')next.sap=el.value.slice(0,40);else if(k==='req'){if(String(next.req||'').length>=12)continue;next.req=el.value.slice(0,12);}else if(k==='status')next.status=el.value;}
+    if(next.approval && next.approval.length!==13){alert('WP Approval ต้องครบ 13 ตัวอักษรก่อนบันทึก');return;}
+    const {error}=await client.from('wp_permits').update({data:next,updated_at:new Date().toISOString()}).eq('id',id);
+    if(error){alert('แก้ไขไม่สำเร็จ: '+error.message);return;}
+    Object.assign(p,next);
+    renderPermits(); setStatus('บันทึก Permit แล้ว',true);
+  }
+  async function deletePermit(id) {
+    if(!confirm('ยืนยันลบ Permit รายการนี้?'))return;
+    const {error}=await client.from('wp_permits').delete().eq('id',id);
+    if(error){alert('ลบไม่สำเร็จ: '+error.message);return;}
+    permits=permits.filter(p=>String(p.id)!==String(id));renderPermits();setStatus('ลบ Permit แล้ว',true);
+  }
+  ['orderSearch','typeFilter'].forEach(id=>$(id).addEventListener('input',renderOrders));
+  ['permitSearch','statusFilter'].forEach(id=>$(id).addEventListener('input',renderPermits));
+  client.channel('wp-v2-public-sync').on('postgres_changes',{event:'*',schema:'public',table:'wp_work_orders'},load).on('postgres_changes',{event:'*',schema:'public',table:'wp_permits'},load).subscribe();
+  load().catch(e=>{setStatus('เชื่อมต่อไม่สำเร็จ: '+e.message);console.error(e);});
+})();
+</script>
+<script>
+let deferredInstallPrompt=null;
+const installButton=document.getElementById('installApp');
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  deferredInstallPrompt=event;
+  installButton.style.display='inline-block';
+});
+installButton.addEventListener('click',async()=>{
+  if(!deferredInstallPrompt)return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt=null;
+  installButton.style.display='none';
+});
+window.addEventListener('appinstalled',()=>{installButton.style.display='none';});
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')) {
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('PWA service worker:',err)));
+}
+</script>
+</body></html>
