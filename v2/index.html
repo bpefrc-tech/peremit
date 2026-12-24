@@ -131,7 +131,8 @@ dialog{border:0;border-radius:13px;width:min(760px,96vw);padding:0;box-shadow:0 
     const next={...p};
     const fields=[...$('permitsBody').querySelectorAll('[data-id="'+CSS.escape(id)+'"]')];
     for(const el of fields){const k=el.dataset.field;if(k==='approval'){if(String(next.approval||'').length===13)continue;next.approval=el.value.slice(0,13);}else if(k==='bl'){if(!['BL1','BL2'].includes(el.value))return;next.bl=el.value;}else if(k==='sap')next.sap=el.value.slice(0,40);else if(k==='req'){if(String(next.req||'').length>=12)continue;next.req=el.value.slice(0,12);}else if(k==='status')next.status=el.value;}
-    const {error}=await client.from('wp_permits') .update({data:next,updated_at:new Date().toISOString()}).eq('id',id);
+    if(next.approval && next.approval.length!==13){alert('WP Approval ต้องครบ 13 ตัวอักษรก่อนบันทึก');return;}
+    const {error}=await client.from('wp_permits').update({data:next,updated_at:new Date().toISOString()}).eq('id',id);
     if(error){alert('แก้ไขไม่สำเร็จ: '+error.message);return;}
     Object.assign(p,next);
     renderPermits(); setStatus('บันทึก Permit แล้ว',true);
