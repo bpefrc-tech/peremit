@@ -17,7 +17,7 @@
 - Work selections: HI, CE, HT, CF, DE.
 - Equipment fields: ladder, aerial lift, PL, lift truck.
 - Start date, end date, and work start time.
-- Detect duplicate work requests and highlight them yellow.
+- Detect duplicate work requests and highlight them red.
 - WP Approval must be exactly 13 characters; once saved, lock the field.
 - Excel WP APP data will be imported later by the owner; design the import path without inventing source data.
 
@@ -29,7 +29,7 @@
   - `sztagqafqplarggxhvny`: 100 `wp_work_orders` rows and 3 `wp_permits` rows.
   - `larnffwxtvuwxasnkbld`: 3,000 `wp_work_orders` rows and 1 `wp_permits` row.
 - The current app points to the first project, but the second project contains a larger dataset. Confirm the authoritative source before changing schema, migrating data, or switching the app.
-- Existing RLS policies in the configured project allow unrestricted `anon` and `authenticated` access on legacy tables. This must be replaced with an explicit authenticated access model before broad production use. Never expose a Supabase secret/service-role key in browser code.
+- The user explicitly chose public link-based access without login. Existing RLS policies allow unrestricted `anon` and `authenticated` CRUD on the legacy tables; this is intentional under that decision, not a hidden safeguard. Anyone with the URL can modify or delete shared data. Never expose a Supabase secret/service-role key in browser code.
 
 ## Architecture direction
 - Keep the current static PWA as the production fallback until v2 passes acceptance tests.
