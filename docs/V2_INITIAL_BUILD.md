@@ -14,7 +14,9 @@ The first standalone v2 interface is in `v2/` on `rebuild/work-permit-v2`.
 - Realtime subscription attempts for shared changes.
 - PWA manifest and service worker for installation.
 
-- SAP is stored in its own `sap` JSON field; legacy `req` remains the Permit Req. No. field and is never reused as SAP.\n\n## Validation still required
+- SAP is stored in its own `sap` JSON field; legacy `req` remains the Permit Req. No. field and is never reused as SAP.
+
+## Validation still required
 This is not yet production-ready or deployed. Verify in a real browser:
 1. Initial read shows the expected 100 Work Orders and 3 existing Permits (active-view filtering may hide completed orders).
 2. Create one controlled test Permit and verify it appears in another browser session.
