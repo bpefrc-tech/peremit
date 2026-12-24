@@ -73,7 +73,12 @@ dialog{border:0;border-radius:13px;width:min(760px,96vw);padding:0;box-shadow:0 
   const orderNo = o => o['Work Order'] || o.work_order || o.id || '';
   const desc = o => o.Description || o.description || '';
   const get = (p,...keys) => { for(const k of keys) if(p[k] != null) return p[k]; return ''; };
-  const statusOf = p => get(p,'status','Status') || 'รออนุมัติ';
+  const statusOf = p => {
+    const raw=String(get(p,'status','Status')||'').toUpperCase();
+    if(['APPROVED','APPR','อนุมัติ'].includes(raw)) return 'อนุมัติ';
+    if(['CANCEL','CANCELLED','CANCELED'].includes(raw)) return 'Cancel';
+    return 'รออนุมัติ';
+  };
   const duplicate = p => permits.some(x => x.id !== p.id && String(get(x,'wo','Work Order'))===String(get(p,'wo','Work Order')) && String(get(x,'start')).slice(0,7)===String(get(p,'start')).slice(0,7));
   async function load() {
     setStatus('กำลังโหลดข้อมูลจากฐานข้อมูลหลัก...');
